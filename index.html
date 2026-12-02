@@ -6843,7 +6843,6 @@ const L10N = {
     'disc.copy': 'From \u201CHeavy Rotation\u201D to the Pok\u00E9mon theme \u2014 the singles that soundtracked the green room, newest first.',
     'player.watch': 'Watch on YouTube',
     'player.close': 'Close player',
-    'player.play': 'Play {title}',
     'player.localNote': 'Opened straight from a file, so YouTube won\u2019t play inside this panel. Put the page on a web address and it plays right here.',
     'footer.tag': 'Arkib hidup. A living archive, after hours.',
     'footer.archive': 'The archive',
@@ -7035,7 +7034,6 @@ const L10N = {
     'disc.copy': 'Daripada \u201CHeavy Rotation\u201D hingga lagu tema Pok\u00E9mon \u2014 single yang menjadi muzik latar bilik hijau, terbaharu dahulu.',
     'player.watch': 'Tonton di YouTube',
     'player.close': 'Tutup pemain',
-    'player.play': 'Mainkan {title}',
     'player.localNote': 'Dibuka terus dari fail, jadi YouTube tidak mahu mainkan dalam panel ini. Letakkan halaman pada alamat web dan ia dimainkan di sini.',
     'footer.tag': 'Arkib hidup. Arkib yang bernyawa, selepas waktu.',
     'footer.archive': 'Arkib',
@@ -7521,9 +7519,9 @@ function embedSrc(url) {
     const u = new URL(url);
     const base = 'https://www.youtube-nocookie.com/embed/';
     const id = u.searchParams.get('v');
-    if (id) return `${base}${encodeURIComponent(id)}?autoplay=1&rel=0`;
+    if (id) return `${base}${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1`;
     const list = u.searchParams.get('list');
-    if (list) return `${base}videoseries?list=${encodeURIComponent(list)}&autoplay=1`;
+    if (list) return `${base}videoseries?list=${encodeURIComponent(list)}&autoplay=1&playsinline=1`;
   } catch (error) {
     /* not a URL — fall through to the direct link */
   }
@@ -7550,10 +7548,9 @@ function openPlayer(title, url, cover) {
   $('#playerClose').setAttribute('aria-label', t('player.close'));
   $('#playerFrame').innerHTML = canInlinePlayer
     ? `
-    <button class="player-poster" id="playerPoster" type="button" aria-label="${esc(t('player.play', { title }))}">
+    <div class="player-poster">
       ${cover ? `<img src="${esc(cover)}" alt="" decoding="async">` : ''}
-      <span class="player-play" aria-hidden="true"></span>
-    </button>`
+    </div>`
     : `
     <div class="player-poster">
       ${cover ? `<img src="${esc(cover)}" alt="" decoding="async">` : ''}
@@ -7562,14 +7559,10 @@ function openPlayer(title, url, cover) {
   modal.classList.add('open');
   modal.setAttribute('aria-hidden', 'false');
   syncLock();
+  // Opening is already a user gesture, so hand straight over to the player.
+  if (canInlinePlayer) startPlayerFrame();
   setTimeout(() => $('#playerClose')?.focus(), 60);
   return true;
-}
-
-function playPoster() {
-  if (!canInlinePlayer) return;
-  startPlayerFrame();
-  setTimeout(() => $('#playerFrame iframe')?.focus(), 60);
 }
 
 function closePlayer() {
@@ -7594,7 +7587,6 @@ function initPlayer() {
   $('#playerClose')?.addEventListener('click', closePlayer);
   modal.addEventListener('click', (event) => {
     if (event.target.dataset.pclose !== undefined) closePlayer();
-    if (event.target.closest('#playerPoster')) playPoster();
   });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && modal.classList.contains('open')) closePlayer();
