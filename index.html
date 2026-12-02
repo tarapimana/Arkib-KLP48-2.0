@@ -1293,6 +1293,31 @@ section[id], main[id] { scroll-margin-top: 92px; }
   margin-top: 18px;
 }
 
+.disc-band {
+  position: relative;
+  overflow: hidden;
+  margin-top: 30px;
+  padding: 10px 0;
+  background: var(--lime);
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+.disc-band .marquee span {
+  font-size: clamp(0.9rem, 1.5vw, 1.15rem);
+  letter-spacing: 0.05em;
+}
+.disc-band .marquee span em {
+  font-style: normal;
+  font-size: 0.68em;
+  letter-spacing: 0.16em;
+  opacity: 0.55;
+  transform: translateY(-1px);
+}
+.disc-band .marquee span i {
+  font-size: 0.55em;
+  opacity: 0.6;
+}
+
 .disc-progress {
   flex: 1 1 auto;
   height: 3px;
@@ -6112,6 +6137,9 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
         <div class="disc-progress" aria-hidden="true"><i id="discProgress"></i></div>
         <span class="disc-count" id="discCount">01<em>/ 08</em></span>
       </div>
+      <div class="disc-band" aria-hidden="true">
+        <div class="marquee" id="discBand"></div>
+      </div>
     </div>
   </section>
 
@@ -7747,6 +7775,12 @@ function initDiscography() {
   rail.innerHTML = discCards();
   revealAlbums();
   updateDiscRail();
+
+  const band = $('#discBand');
+  if (band) {
+    const line = RELEASES.map((release) => `${esc(release.title)} <em>${esc(release.year)}</em> <i>&starf;</i>`).join(' ');
+    band.innerHTML = `<span>${line}</span><span>${line}</span>`;
+  }
 
   const step = () => {
     const album = rail.querySelector('.album');
