@@ -6026,7 +6026,7 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
           </div>
           <div class="hero-stats">
             <a class="hstat is-key" href="#roster"><b id="statMembers">20</b><span>Active members</span></a>
-            <a class="hstat" href="#schedule"><b id="statEvents">00</b><span>Upcoming events</span></a>
+            <a class="hstat" href="#schedule" id="statUpcoming"><b id="statEvents">00</b><span>Upcoming events</span></a>
             <a class="hstat" href="#videos"><b id="statVideos">12</b><span>Videos</span></a>
           </div>
         </div>
@@ -8345,6 +8345,25 @@ function initSchedule() {
   if (!list) return;
 
   list.innerHTML = SCHEDULE.map(scheduleRow).join('');
+
+  // The hero's "upcoming events" figure jumps straight to the next date.
+  const statUpcoming = $('#statUpcoming');
+  if (statUpcoming) {
+    statUpcoming.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const now = new Date();
+      const today = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, '0'),
+        String(now.getDate()).padStart(2, '0')
+      ].join('-');
+      const next = $$('.srow', list).find((row) => (row.dataset.end || row.dataset.date) >= today);
+      if (!next) return;
+      event.preventDefault();
+      revealSchedule(next.dataset.date, next.dataset.title);
+      history.replaceState(null, '', '#schedule');
+    });
+  }
 
   const years = [...new Set(SCHEDULE.map((item) => item.date.slice(0, 4)))].sort();
   const yearSel = $('#schedYear');
