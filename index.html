@@ -777,6 +777,8 @@ section[id], main[id] { scroll-margin-top: 92px; }
 
 .mcard[data-cat="graduated"] .ph img { filter: grayscale(0.85) contrast(1.02); }
 .mcard[data-cat="graduated"]:hover .ph img { filter: grayscale(0.15); }
+.mcard[data-cat="resigned"] .ph img { filter: grayscale(0.85) contrast(1.02); }
+.mcard[data-cat="resigned"]:hover .ph img { filter: grayscale(0.15); }
 .mcard[data-cat="hiatus"] .ph img { filter: sepia(0.28) saturate(0.85); }
 
 .mcard .no {
@@ -806,6 +808,7 @@ section[id], main[id] { scroll-margin-top: 92px; }
 }
 
 .mcard[data-cat="graduated"] .tag { background: var(--paper); }
+.mcard[data-cat="resigned"] .tag { background: var(--paper); }
 .mcard[data-cat="hiatus"] .tag { background: var(--orange); }
 
 .mcard .cover-hover {
@@ -4735,7 +4738,13 @@ section[id], main[id] { scroll-margin-top: 88px; }
   color: #08180f;
 }
 
-.mcard[data-cat="graduated"] .tag { background: rgba(243, 241, 227, 0.16); color: var(--text); }
+.mcard[data-cat="graduated"] .tag,
+.mcard[data-cat="resigned"] .tag {
+  background: rgba(4, 18, 11, 0.62);
+  color: var(--paper);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
 .mcard[data-cat="hiatus"] .tag { background: var(--orange); color: #08180f; }
 
 .mcard .cover-hover {
@@ -5767,6 +5776,10 @@ html[data-theme="light"] .mcard .no {
 html[data-theme="light"] .mcard .cover-hover { color: #f3f1e3; }
 html[data-theme="light"] .mcard .cover-hover span { color: var(--lime); }
 html[data-theme="light"] .mcard[data-cat="graduated"] .tag {
+  background: rgba(16, 36, 26, 0.14);
+  color: var(--text);
+}
+html[data-theme="light"] .mcard[data-cat="resigned"] .tag {
   background: rgba(16, 36, 26, 0.14);
   color: var(--text);
 }
