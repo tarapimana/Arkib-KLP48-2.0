@@ -3615,8 +3615,9 @@ kbd {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 70px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  max-width: 720px;
   align-items: center;
 }
 .live-sec h2 {
@@ -3696,51 +3697,6 @@ kbd {
   color: var(--lime);
 }
 .live-btn { background: var(--lime); color: var(--ink); }
-.live-channels {
-  background: rgba(242, 237, 223, 0.06);
-  border: 1px solid rgba(242, 237, 223, 0.2);
-  padding: 26px;
-}
-.live-channels h3 {
-  margin: 0 0 14px;
-  font-size: 7.5px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(242, 237, 223, 0.55);
-}
-.live-channels > a {
-  display: grid;
-  grid-template-columns: 74px minmax(0, 1fr) 16px;
-  grid-template-areas: "p b i" "p e i";
-  gap: 3px 14px;
-  align-items: center;
-  padding: 14px 0;
-  border-bottom: 1px solid rgba(242, 237, 223, 0.14);
-  text-decoration: none;
-}
-.lc-p {
-  grid-area: p;
-  font-size: 6.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--lime);
-}
-.live-channels a b { grid-area: b; font-size: 12px; font-weight: 600; }
-.live-channels a em {
-  grid-area: e;
-  font-style: normal;
-  font-size: 7.5px;
-  color: rgba(242, 237, 223, 0.5);
-}
-.live-channels a i { grid-area: i; font-style: normal; font-size: 12px; color: var(--lime); }
-.live-channels a:hover b { color: var(--lime); }
-.live-note {
-  margin: 16px 0 0;
-  font-size: 8px;
-  line-height: 1.7;
-  color: rgba(242, 237, 223, 0.45);
-}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
@@ -3749,7 +3705,6 @@ kbd {
   .news-layout { gap: 44px; }
   .sched-list { gap: 12px; }
   .srow { grid-template-columns: 74px minmax(0, 1fr); gap: 14px; }
-  .live-grid { gap: 44px; }
 }
 
 @media (max-width: 1060px) {
@@ -3775,8 +3730,7 @@ kbd {
   .news-layout .sec-head { position: static; }
   .news-facts { max-width: 320px; }
   .video-grid { grid-template-columns: 1fr 1fr; }
-  .live-grid { grid-template-columns: 1fr; gap: 36px; }
-  .live-channels { max-width: 560px; }
+  .live-grid { gap: 36px; }
   .sorter-wrap { padding: 24px; }
   .foot-grid { grid-template-columns: 1.4fr 1fr 1fr; }
   .mm-body { grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -3868,7 +3822,6 @@ kbd {
   .sr-list { grid-template-columns: minmax(0, 1fr); }
   .live-board { grid-template-columns: 1fr; }
   .live-big { border-right: 0; border-bottom: 1px solid rgba(242, 237, 223, 0.2); }
-  .live-channels { padding: 22px; }
 }
 
 @media (max-width: 560px) {
@@ -5621,19 +5574,6 @@ kbd {
 .live-detail p { color: var(--text-faint); }
 .live-detail em { color: var(--lime-ink); }
 
-.live-channels {
-  background: rgba(255, 255, 255, 0.028);
-  border: 1px solid var(--line-soft);
-  border-radius: 20px;
-}
-
-.live-channels h3 { color: var(--text-faint); }
-.live-channels > a { border-bottom: 1px solid var(--line-soft); }
-.lc-p { color: var(--lime-ink); }
-.live-channels a b { color: var(--text); }
-.live-channels a em { color: var(--text-faint); }
-.live-channels a i { color: var(--lime-ink); }
-.live-note { color: var(--text-faint); }
 .live-btn { background: var(--lime); color: #08180f; border-color: var(--lime-ink); }
 
 /* ---------- Discography ---------- */
@@ -6757,26 +6697,6 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
 
           <a class="btn live-btn" href="https://www.youtube.com/@KLP48/videos" target="_blank" rel="noopener noreferrer">KLP48 on YouTube <span class="arr">&nearr;</span></a>
         </div>
-
-        <div class="live-channels reveal">
-          <h3>Where to look</h3>
-          <a href="https://www.youtube.com/@KLP48/videos" target="_blank" rel="noopener noreferrer">
-            <span class="lc-p">YouTube</span><b>KLP48 Official</b>
-            <em>MVs, performances, and behind the scenes</em><i>&nearr;</i>
-          </a>
-          <a href="https://www.tiktok.com/@klp48_official" target="_blank" rel="noopener noreferrer">
-            <span class="lc-p">TikTok</span><b>@klp48_official</b>
-            <em>Clips, teasers, and the day-to-day</em><i>&nearr;</i>
-          </a>
-          <a href="https://www.instagram.com/klp48_official/" target="_blank" rel="noopener noreferrer">
-            <span class="lc-p">Instagram</span><b>@klp48_official</b>
-            <em>Announcements and schedule posts</em><i>&nearr;</i>
-          </a>
-          <p class="live-note">
-            &ldquo;Live (BETA)&rdquo; is a feature of the official KLP48 app. This fan archive
-            is static and offline-friendly, so the count stays at zero by design.
-          </p>
-        </div>
       </div>
     </div>
   </section>
@@ -7104,11 +7024,6 @@ const L10N = {
     'live.static': 'Status is a static placeholder in this fan build \u2014 not a real-time signal.',
     'live.upload': 'Latest upload',
     'live.btn': 'KLP48 on YouTube',
-    'live.where': 'Where to look',
-    'live.ytDesc': 'MVs, performances, and behind the scenes',
-    'live.ttDesc': 'Clips, teasers, and the day-to-day',
-    'live.igDesc': 'Announcements and schedule posts',
-    'live.footNote': '\u201CLive (BETA)\u201D is a feature of the official KLP48 app. This fan archive is static and offline-friendly, so the count stays at zero by design.',
     'disc.kicker': 'Discography',
     'disc.h2': 'Eight releases.<br><em>One heartbeat.</em>',
     'disc.copy': 'From \u201CHeavy Rotation\u201D to the Pok\u00E9mon theme \u2014 the singles that soundtracked the green room, newest first.',
@@ -7310,11 +7225,6 @@ const L10N = {
     'live.static': 'Status ialah pemegang tempat statik dalam binaan peminat ini \u2014 bukan isyarat masa nyata.',
     'live.upload': 'Muat naik terkini',
     'live.btn': 'KLP48 di YouTube',
-    'live.where': 'Di mana untuk mencari',
-    'live.ytDesc': 'MV, persembahan dan di sebalik tabir',
-    'live.ttDesc': 'Klip, teaser dan kehidupan harian',
-    'live.igDesc': 'Pengumuman dan siaran jadual',
-    'live.footNote': '\u201CLive (BETA)\u201D ialah ciri aplikasi rasmi KLP48. Arkib peminat ini bersifat statik dan mesra luar talian, jadi kiraan kekal sifar secara reka bentuk.',
     'disc.kicker': 'Diskografi',
     'disc.h2': 'Lapan rilisan.<br><em>Satu degupan.</em>',
     'disc.copy': 'Daripada \u201CHeavy Rotation\u201D hingga lagu tema Pok\u00E9mon \u2014 single yang menjadi muzik latar bilik hijau, terbaharu dahulu.',
@@ -9875,14 +9785,6 @@ function applyStatic() {
     if (staticNote) staticNote.textContent = t('live.static');
     const liveBtn = $('.live-btn');
     if (liveBtn) liveBtn.innerHTML = `${t('live.btn')} <span class="arr">&nearr;</span>`;
-    const where = $('.live-channels h3');
-    if (where) where.textContent = t('live.where');
-    const descs = $$('.live-channels a em');
-    ['live.ytDesc', 'live.ttDesc', 'live.igDesc'].forEach((key, index) => {
-      if (descs[index]) descs[index].textContent = t(key);
-    });
-    const footNote = $('.live-note');
-    if (footNote) footNote.textContent = t('live.footNote');
   }
 
   /* Schedule */
