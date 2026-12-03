@@ -3626,12 +3626,6 @@ kbd {
 .sr-art .duel-fallback-title b { font-size: 7.5px; line-height: 1.1; padding: 0 2px; }
 .sr-art .duel-fallback-title i { display: none; }
 .sr-art .duel-fallback i { display: none; }
-.sr-art .duel-fallback-note,
-.sr-pod-art .duel-fallback-note {
-  background: rgba(211, 243, 107, 0.1);
-  font-size: 15px;
-}
-.sr-pod-art .duel-fallback-note { font-size: 26px; }
 .sr-info { display: flex; flex-direction: column; min-width: 0; }
 .sr-info b {
   font-size: 11px;
@@ -7052,6 +7046,7 @@ const L10N = {
     'sorter.q': 'Which one wins?',
     'sorter.pick': 'Pick this',
     'sorter.single': 'Single',
+    'sorter.unreleased': 'Unreleased',
     'sorter.restart': 'Shuffle & restart',
     'sorter.hint': 'Tap a cover, or press <kbd>1</kbd> / <kbd>2</kbd>',
     'sorter.result': 'Your song ranking',
@@ -7253,6 +7248,7 @@ const L10N = {
     'sorter.q': 'Yang mana menang?',
     'sorter.pick': 'Pilih ini',
     'sorter.single': 'Single',
+    'sorter.unreleased': 'Belum terbit',
     'sorter.restart': 'Kocok & mula semula',
     'sorter.hint': 'Ketik kulit lagu, atau tekan <kbd>1</kbd> / <kbd>2</kbd>',
     'sorter.result': 'Ranking lagu anda',
@@ -9400,11 +9396,9 @@ function shuffle(items) {
 
 function songArt(song) {
   if (song.cover) return `<img src="${song.cover}" alt="" decoding="async">`;
-  if (/^unreleased/i.test(song.category || '')) {
-    return `<span class="duel-fallback duel-fallback-note" aria-hidden="true">\u266A</span>`;
-  }
   const lines = song.title.split(/\s+/).map((word) => esc(word)).join('<br>');
-  return `<span class="duel-fallback duel-fallback-title"><b>${lines}</b><i>${esc(t('sorter.single'))}</i></span>`;
+  const kind = /^unreleased/i.test(song.category || '') ? t('sorter.unreleased') : t('sorter.single');
+  return `<span class="duel-fallback duel-fallback-title"><b>${lines}</b><i>${esc(kind)}</i></span>`;
 }
 
 function fillDuel(side, song) {
