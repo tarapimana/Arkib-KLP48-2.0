@@ -2083,20 +2083,38 @@ section[id], main[id] { scroll-margin-top: 92px; }
 }
 
 /* ---------- Mobile menu ---------- */
-.mobile-menu {
+.menu-veil {
   position: fixed;
   inset: 0;
+  z-index: 1190;
+  background: rgba(3, 12, 7, 0.58);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.menu-veil.open { opacity: 1; pointer-events: auto; }
+
+.mobile-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
   z-index: 1200;
+  width: min(660px, 46vw);
   display: flex;
   flex-direction: column;
-  padding: clamp(20px, 3.4vw, 40px) clamp(20px, 4.5vw, 64px) clamp(22px, 3.4vw, 40px);
+  padding: clamp(20px, 3vw, 38px) clamp(20px, 3vw, 40px) clamp(22px, 3vw, 34px);
   background:
-    radial-gradient(900px 520px at 18% -12%, rgba(211, 243, 107, 0.09), transparent 60%),
+    radial-gradient(700px 460px at 8% -10%, rgba(211, 243, 107, 0.1), transparent 62%),
     linear-gradient(165deg, #0c3121 0%, #071a11 58%, #05140d 100%);
   color: #f3f1e3;
+  border-right: 1px solid rgba(211, 243, 107, 0.2);
+  box-shadow: 40px 0 120px rgba(0, 0, 0, 0.5);
   overflow-y: auto;
   overscroll-behavior: contain;
-  transform: translateY(-102%);
+  transform: translateX(-102%);
   visibility: hidden;
   transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1), visibility 0.5s;
 }
@@ -2108,7 +2126,7 @@ section[id], main[id] { scroll-margin-top: 92px; }
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 18px;
+  padding-bottom: 16px;
   border-bottom: 1px solid rgba(243, 241, 227, 0.12);
 }
 
@@ -2116,15 +2134,15 @@ section[id], main[id] { scroll-margin-top: 92px; }
 .mm-head .brand i { background: var(--lime); color: #08180f; }
 
 .mm-close {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
   border-radius: 50%;
   border: 1px solid rgba(243, 241, 227, 0.18);
   background: transparent;
   color: #f3f1e3;
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1;
   cursor: pointer;
   transition: background 0.2s, color 0.2s, border-color 0.2s;
@@ -2139,9 +2157,9 @@ section[id], main[id] { scroll-margin-top: 92px; }
 .mm-body {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(200px, 0.65fr);
-  gap: clamp(24px, 5vw, 80px);
-  margin-top: clamp(26px, 5vh, 58px);
+  grid-template-columns: minmax(0, 1.45fr) minmax(140px, 0.55fr);
+  gap: clamp(18px, 2.6vw, 44px);
+  margin-top: clamp(22px, 4vh, 44px);
   align-items: start;
   align-content: start;
 }
@@ -2150,15 +2168,15 @@ section[id], main[id] { scroll-margin-top: 92px; }
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: 1px;
 }
 
 .mm-main a {
   position: relative;
   display: inline-block;
-  padding: 10px 0 12px;
+  padding: 8px 0 10px;
   text-decoration: none;
-  font-size: clamp(1.5rem, 2.5vw, 2.15rem);
+  font-size: clamp(1.3rem, 1.7vw, 1.7rem);
   font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1.05;
@@ -2168,9 +2186,9 @@ section[id], main[id] { scroll-margin-top: 92px; }
 
 .mm-main a span {
   display: inline-block;
-  min-width: 26px;
-  margin-right: 10px;
-  font-size: 9px;
+  min-width: 24px;
+  margin-right: 9px;
+  font-size: 8.5px;
   font-weight: 600;
   letter-spacing: 0.16em;
   color: var(--lime);
@@ -2195,11 +2213,11 @@ section[id], main[id] { scroll-margin-top: 92px; }
 .mm-main a.on span { opacity: 0.9; }
 .mm-main a.on::after { width: 100%; }
 
-.mm-side { padding-top: 8px; }
+.mm-side { padding-top: 4px; }
 
 .mm-side-head {
-  margin: 20px 0 6px;
-  font-size: 9px;
+  margin: 18px 0 5px;
+  font-size: 8.5px;
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -2211,8 +2229,8 @@ section[id], main[id] { scroll-margin-top: 92px; }
 .mm-side a {
   display: block;
   width: fit-content;
-  padding: 5px 0;
-  font-size: 13.5px;
+  padding: 4px 0;
+  font-size: 13px;
   color: rgba(243, 241, 227, 0.62);
   text-decoration: none;
   transition: color 0.2s;
@@ -2237,10 +2255,10 @@ section[id], main[id] { scroll-margin-top: 92px; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 16px;
   flex-wrap: wrap;
-  margin-top: clamp(22px, 4vh, 40px);
-  padding-top: 18px;
+  margin-top: clamp(20px, 3.4vh, 34px);
+  padding-top: 16px;
   border-top: 1px solid rgba(243, 241, 227, 0.12);
 }
 
@@ -3862,7 +3880,21 @@ kbd {
   .nav-cta { display: none; }
 }
 
+@media (max-width: 1180px) {
+  .mm-body { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .mm-side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 24px;
+    padding-top: 0;
+  }
+  .mm-side-head { width: 100%; margin: 14px 0 2px; }
+  .mm-side a { padding: 4px 0; font-size: 12.5px; }
+}
+
 @media (max-width: 980px) {
+  .mobile-menu { width: min(620px, 92vw); }
   .nav-cta { display: none; }
   .hero-grid { grid-template-columns: 1fr; gap: 24px; }
   .hero { padding-top: 46px; }
@@ -3883,17 +3915,6 @@ kbd {
   .video-grid { grid-template-columns: 1fr 1fr; }
   .sorter-wrap { padding: 24px; }
   .foot-grid { grid-template-columns: 1.4fr 1fr 1fr; }
-  .mm-body { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .mm-main a { font-size: clamp(1.35rem, 4.6vw, 1.8rem); padding: 8px 0 10px; }
-  .mm-side {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 24px;
-    padding-top: 0;
-  }
-  .mm-side-head { width: 100%; margin: 14px 0 2px; }
-  .mm-side a { padding: 4px 0; font-size: 12.5px; }
 }
 
 @media (max-width: 720px) {
@@ -6333,6 +6354,7 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
   </div>
 </header>
 
+<div class="menu-veil" id="menuVeil" aria-hidden="true"></div>
 <div class="mobile-menu" id="mobileMenu" aria-hidden="true" aria-label="Archive index">
   <div class="mm-head">
     <a class="brand" href="#top" aria-label="Arkib KLP48 home"><b>Arkib</b><i>KLP48</i></a>
@@ -9780,6 +9802,7 @@ function initLiveTabs() {
 function initNavigation() {
   const menu = $('#mobileMenu');
   if (!menu) return;
+  const veil = $('#menuVeil');
   const btn = $('#menuBtn');
   const links = $$('#mobileMenu .mm-main a');
   const sideLinks = $$('#mobileMenu .mm-side a[href^="#"]');
@@ -9803,6 +9826,7 @@ function initNavigation() {
   const open = () => {
     markActive(currentSection());
     menu.classList.add('open');
+    veil?.classList.add('open');
     menu.setAttribute('aria-hidden', 'false');
     btn?.setAttribute('aria-expanded', 'true');
     syncLock();
@@ -9812,6 +9836,7 @@ function initNavigation() {
   const close = () => {
     if (!menu.classList.contains('open')) return;
     menu.classList.remove('open');
+    veil?.classList.remove('open');
     menu.setAttribute('aria-hidden', 'true');
     btn?.setAttribute('aria-expanded', 'false');
     syncLock();
@@ -9820,6 +9845,7 @@ function initNavigation() {
 
   btn?.addEventListener('click', open);
   $('#menuClose')?.addEventListener('click', close);
+  veil?.addEventListener('click', close);
   $$('#mobileMenu a').forEach((link) => link.addEventListener('click', close));
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && menu.classList.contains('open')) close();
