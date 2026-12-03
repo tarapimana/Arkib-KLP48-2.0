@@ -3232,6 +3232,15 @@ button.bc-cell { cursor: pointer; }
   letter-spacing: 0.3em;
   color: rgba(242, 237, 223, 0.6);
 }
+.duel-fallback-title b {
+  font-size: clamp(1.05rem, 2.3vw, 1.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-wrap: balance;
+  padding: 0 12%;
+}
+.duel-fallback-title i { margin-top: 10px; }
 .duel-body { display: flex; flex-direction: column; gap: 4px; flex: 1; padding: 12px 4px 4px; }
 .duel-cat {
   font-size: 6px;
@@ -3354,6 +3363,8 @@ kbd {
 }
 .sr-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sr-art .duel-fallback b { font-size: 15px; }
+.sr-art .duel-fallback-title b { font-size: 8px; line-height: 1.1; padding: 0 2px; }
+.sr-art .duel-fallback-title i { display: none; }
 .sr-art .duel-fallback i { display: none; }
 .sr-info { display: flex; flex-direction: column; min-width: 0; }
 .sr-info b {
@@ -6817,6 +6828,7 @@ const L10N = {
     'sorter.placed': 'PLACED',
     'sorter.q': 'Which one wins?',
     'sorter.pick': 'Pick this',
+    'sorter.single': 'Single',
     'sorter.restart': 'Shuffle & restart',
     'sorter.hint': 'Tap a cover, or press <kbd>1</kbd> / <kbd>2</kbd>',
     'sorter.result': 'Your archive order',
@@ -7013,6 +7025,7 @@ const L10N = {
     'sorter.placed': 'DISUSUN',
     'sorter.q': 'Yang mana menang?',
     'sorter.pick': 'Pilih ini',
+    'sorter.single': 'Single',
     'sorter.restart': 'Kocok & mula semula',
     'sorter.hint': 'Ketik kulit lagu, atau tekan <kbd>1</kbd> / <kbd>2</kbd>',
     'sorter.result': 'Susunan arkib anda',
@@ -9024,8 +9037,8 @@ function shuffle(items) {
 
 function songArt(song) {
   if (song.cover) return `<img src="${song.cover}" alt="" decoding="async">`;
-  const initials = song.title.split(/\s+/).slice(0, 2).map((word) => word[0]).join('');
-  return `<span class="duel-fallback"><b>48</b><i>${esc(initials)}</i></span>`;
+  const lines = song.title.split(/\s+/).map((word) => esc(word)).join('<br>');
+  return `<span class="duel-fallback duel-fallback-title"><b>${lines}</b><i>${esc(t('sorter.single'))}</i></span>`;
 }
 
 function fillDuel(side, song) {
