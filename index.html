@@ -4820,55 +4820,61 @@ body {
   padding: 118px 0 84px;
   overflow: hidden;
   border-bottom: 1px solid var(--line-soft);
+}
+
+html[data-theme="dark"] .hero {
+  background: transparent;
+}
+
+/* ---------- Full-page background video ---------- */
+html[data-theme="dark"] { background: var(--bg-deep); }
+html[data-theme="dark"] body { background: transparent; }
+
+.site-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg-deep);
+}
+
+.site-bg video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 32%;
+  display: block;
+  filter: blur(2px) saturate(0.95) brightness(0.5) contrast(1.03);
+  transform: scale(1.05);
+}
+
+.site-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(6, 21, 14, 0.62) 0%, rgba(6, 21, 14, 0.7) 34%, rgba(6, 21, 14, 0.8) 68%, rgba(6, 21, 14, 0.92) 100%),
+    radial-gradient(900px 620px at 82% 12%, rgba(211, 243, 107, 0.05), transparent 70%);
+}
+
+html[data-theme="light"] .site-bg { display: none; }
+
+html[data-theme="light"] .hero {
   background:
     radial-gradient(900px 640px at 82% 10%, rgba(211, 243, 107, 0.1), transparent 68%),
     radial-gradient(760px 560px at 6% 94%, rgba(28, 86, 58, 0.3), transparent 72%),
     #06150e;
 }
 
-.hero-media {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: #081e14;
-}
+html[data-theme="dark"] .dark { background: rgba(6, 21, 14, 0.58); }
+html[data-theme="dark"] .footer { background: rgba(4, 18, 11, 0.8); }
 
-.hero-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 72% 20%;
-  filter: blur(3px) saturate(0.92) brightness(0.72);
-  transform: scale(1.08);
-}
-
-.hero-media video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 64% 26%;
-  display: block;
-  filter: saturate(0.92) brightness(0.78) contrast(1.02);
-  transform: scale(1.02);
-}
-
-.hero-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background:
-    linear-gradient(90deg, #06150e 0%, rgba(6, 21, 14, 0.97) 34%, rgba(6, 21, 14, 0.82) 58%, rgba(6, 21, 14, 0.46) 100%),
-    linear-gradient(0deg, #06150e 1%, rgba(6, 21, 14, 0) 38%),
-    radial-gradient(760px 520px at 78% 26%, rgba(211, 243, 107, 0.08), transparent 72%);
-}
+.site-bg video,
+.site-scrim { transition: opacity 0.4s ease; }
+body.media-off .site-bg video,
+body.media-off .site-bg .site-scrim { opacity: 0; }
 
 .hero-inner { position: relative; z-index: 2; }
-
-/* Hero background video controls */
-.hero-media,
-.hero-scrim { transition: opacity 0.4s ease; }
-.hero.media-off .hero-media,
-.hero.media-off .hero-scrim { opacity: 0; }
 
 .media-dock {
   position: fixed;
@@ -6649,6 +6655,13 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
 <body data-page="home">
 <div class="grain" aria-hidden="true"></div>
 
+<div class="site-bg" aria-hidden="true">
+  <video id="heroVideo" muted loop playsinline preload="metadata" poster="assets/hero/hero-poster.jpg">
+    <source src="assets/hero/hero-loop.mp4" type="video/mp4">
+  </video>
+  <div class="site-scrim"></div>
+</div>
+
 <header class="nav">
   <div class="nav-in">
     <button class="menu-btn" id="menuBtn" aria-controls="mobileMenu" aria-expanded="false" aria-label="Open index">
@@ -6717,12 +6730,6 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
 <main id="top">
 
   <section class="hero">
-    <div class="hero-media" aria-hidden="true">
-      <video id="heroVideo" muted loop playsinline preload="metadata" poster="assets/hero/hero-poster.jpg">
-        <source src="assets/hero/hero-loop.mp4" type="video/mp4">
-      </video>
-    </div>
-    <div class="hero-scrim" aria-hidden="true"></div>
     <div class="wrap hero-inner">
       <div class="hero-grid">
         <div class="hero-copy-col">
@@ -7863,7 +7870,6 @@ function initHero() {
 function initHeroVideo() {
   const video = $('#heroVideo');
   if (!video) return;
-  const hero = $('.hero');
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) {
     video.removeAttribute('autoplay');
@@ -7871,22 +7877,14 @@ function initHeroVideo() {
     return;
   }
   const play = () => {
-    if (hero && hero.classList.contains('media-off')) return;
+    if (document.body.classList.contains('media-off')) return;
     const attempt = video.play();
     if (attempt && attempt.catch) attempt.catch(() => {});
   };
   play();
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) play();
-        else video.pause();
-      });
-    }, { threshold: 0.04 }).observe(video);
-  }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) video.pause();
-    else if (video.getBoundingClientRect().bottom > 0) play();
+    else play();
   });
 }
 
@@ -7895,7 +7893,6 @@ function initHeroVideo() {
 function initMediaDock() {
   const dock = $('#mediaDock');
   const fab = $('#mediaFab');
-  const hero = $('.hero');
   const video = $('#heroVideo');
   const soundToggle = $('#soundToggle');
   const hideToggle = $('#hideToggle');
@@ -7922,7 +7919,7 @@ function initMediaDock() {
     video.muted = !soundOn;
     if (soundOn) {
       video.volume = 0.6;
-      if (!hero || !hero.classList.contains('media-off')) {
+      if (!document.body.classList.contains('media-off')) {
         const attempt = video.play();
         if (attempt && attempt.catch) attempt.catch(() => {});
       }
@@ -7939,7 +7936,7 @@ function initMediaDock() {
   } catch (err) {}
   const applyMedia = () => {
     hideToggle.setAttribute('aria-checked', mediaOff ? 'true' : 'false');
-    if (hero) hero.classList.toggle('media-off', mediaOff);
+    document.body.classList.toggle('media-off', mediaOff);
     if (!video) return;
     if (mediaOff) {
       video.pause();
@@ -10717,6 +10714,7 @@ function boot() {
     initVideos();
     initStats();
   } else {
+    initHeroVideo();
     initReel();
     initSorter();
     initLiveTabs();
