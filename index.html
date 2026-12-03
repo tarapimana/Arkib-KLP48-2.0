@@ -229,6 +229,54 @@ button {
 
 .nav-cta:hover { background: var(--lime); color: var(--ink); transform: translateY(-1px); }
 
+.nav-games { position: relative; flex: 0 0 auto; }
+.games-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--lime);
+  background: var(--lime);
+  color: #08180f;
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.games-btn:hover { background: #e2ff8a; transform: translateY(-1px); }
+.games-chev { width: 11px; height: 11px; transition: transform 0.2s; }
+.games-btn[aria-expanded="true"] .games-chev { transform: rotate(180deg); }
+
+.games-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 90;
+  min-width: 234px;
+  padding: 6px;
+}
+.games-menu[hidden] { display: none; }
+.games-menu a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 10px;
+  text-decoration: none;
+}
+.drop-panel.games-menu a { border-bottom: 0; }
+.games-menu a b { display: block; }
+.games-menu a span {
+  display: block;
+  margin-top: 2px;
+  font-size: 8px;
+  line-height: 1.5;
+}
+.games-menu a:hover { background: rgba(211, 243, 107, 0.1); }
+.games-menu a:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
+
 .menu-btn {
   display: inline-grid;
   place-items: center;
@@ -3824,6 +3872,10 @@ kbd {
   .live-big { border-right: 0; border-bottom: 1px solid rgba(242, 237, 223, 0.2); }
 }
 
+@media (max-width: 620px) {
+  .nav-games { display: none; }
+}
+
 @media (max-width: 560px) {
   .video-grid { grid-template-columns: 1fr; }
   .srow { grid-template-columns: 58px minmax(0, 1fr); }
@@ -6158,6 +6210,16 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
       <span class="lbars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <b id="liveCount">0</b><span>Live</span><em>BETA</em>
     </a>
+    <div class="nav-games" id="navGames">
+      <button class="games-btn" id="gamesBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="gamesMenu">
+        <span class="games-label">Games</span>
+        <svg class="games-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="drop-panel games-menu" id="gamesMenu" role="menu" aria-label="Games" hidden>
+        <a role="menuitem" href="#oshi"><b>Oshi Reel</b><span>Spin the reel for today&rsquo;s oshi</span></a>
+        <a role="menuitem" href="#sorter"><b>Song Sorter</b><span>Rank all fourteen songs</span></a>
+      </div>
+    </div>
     <div class="lang-switch" role="group" aria-label="Language / Bahasa">
       <button type="button" data-lang="en" class="on" aria-pressed="true">EN</button>
       <button type="button" data-lang="bm" aria-pressed="false">BM</button>
@@ -6187,12 +6249,12 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
       <a href="#wire" data-section="wire"><span>04</span>News</a>
       <a href="#birthdays" data-section="birthdays"><span>05</span>Birthdays</a>
       <a href="#videos" data-section="videos"><span>06</span>Videos</a>
-      <a href="#oshi" data-section="oshi"><span>07</span>Games</a>
     </nav>
     <div class="mm-side">
-      <p class="mm-side-head">Games &amp; live</p>
+      <p class="mm-side-head">Games</p>
       <a href="#oshi">Oshi Reel</a>
       <a href="#sorter">Song Sorter</a>
+      <p class="mm-side-head">Live</p>
       <a href="#live">Live <em>BETA</em></a>
       <p class="mm-side-head">Elsewhere</p>
       <a href="https://klp48.my" target="_blank" rel="noopener noreferrer">Official site &nearr;</a>
@@ -6885,7 +6947,8 @@ const L10N = {
     'nav.live': 'Live',
     'nav.official': 'Official',
     'nav.home': 'Home',
-    'mm.gamesLive': 'Games & live',
+    'games.oshiDesc': 'Spin the reel for today\u2019s oshi',
+    'games.sorterDesc': 'Rank all fourteen songs',
     'mm.elsewhere': 'Elsewhere',
     'mm.officialSite': 'Official site',
     'aria.openIndex': 'Open index',
@@ -7086,7 +7149,8 @@ const L10N = {
     'nav.live': 'Langsung',
     'nav.official': 'Rasmi',
     'nav.home': 'Utama',
-    'mm.gamesLive': 'Permainan & siaran',
+    'games.oshiDesc': 'Putar gelung untuk oshi hari ini',
+    'games.sorterDesc': 'Susun kesemua empat belas lagu',
     'mm.elsewhere': 'Di tempat lain',
     'mm.officialSite': 'Laman rasmi',
     'aria.openIndex': 'Buka indeks',
@@ -9614,6 +9678,62 @@ function initNavigation() {
   window.addEventListener('scroll', () => markActive(currentSection()), { passive: true });
 }
 
+/* ---------- Nav games dropdown ---------- */
+function initNavGames() {
+  const wrap = $('#navGames');
+  const btn = $('#gamesBtn');
+  const menu = $('#gamesMenu');
+  if (!wrap || !btn || !menu) return;
+  const items = () => $$('a[role="menuitem"]', menu);
+
+  const setOpen = (open, focus) => {
+    btn.setAttribute('aria-expanded', String(open));
+    menu.hidden = !open;
+    wrap.classList.toggle('open', open);
+    if (open && focus) {
+      const list = items();
+      list[focus === 'last' ? list.length - 1 : 0]?.focus();
+    }
+  };
+
+  btn.addEventListener('click', () => setOpen(menu.hidden));
+  btn.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      setOpen(true, event.key === 'ArrowDown' ? 'first' : 'last');
+    } else if (event.key === 'Escape' && !menu.hidden) {
+      event.preventDefault();
+      setOpen(false);
+    }
+  });
+
+  menu.addEventListener('keydown', (event) => {
+    const list = items();
+    const index = list.indexOf(document.activeElement);
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      list[(index + step + list.length) % list.length].focus();
+    } else if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      list[event.key === 'Home' ? 0 : list.length - 1].focus();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      setOpen(false);
+      btn.focus();
+    } else if (event.key === 'Tab') {
+      setOpen(false);
+    }
+  });
+
+  menu.addEventListener('click', (event) => {
+    if (event.target.closest('a')) setOpen(false);
+  });
+  document.addEventListener('click', (event) => {
+    if (!wrap.contains(event.target)) setOpen(false);
+  });
+}
+
 /* ---------- Reveal ---------- */
 function initReveal() {
   const nodes = $$('.reveal');
@@ -9709,7 +9829,7 @@ function applyStatic() {
   const MM = {
     '#top': 'nav.home', '#discography': 'disc.kicker', '#schedule': 'nav.schedule',
     '#roster': 'nav.members', '#wire': 'nav.news', '#birthdays': 'nav.birthdays',
-    '#videos': 'nav.videos', '#oshi': 'nav.games'
+    '#videos': 'nav.videos'
   };
   $$('#mobileMenu .mm-main a').forEach((link) => {
     const key = MM[link.getAttribute('href')];
@@ -9726,8 +9846,20 @@ function applyStatic() {
     link.innerHTML = `${t(key)}${beta}${arrow}`;
   });
   const sideHeads = $$('#mobileMenu .mm-side-head');
-  if (sideHeads[0]) sideHeads[0].textContent = t('mm.gamesLive');
-  if (sideHeads[1]) sideHeads[1].textContent = t('mm.elsewhere');
+  if (sideHeads[0]) sideHeads[0].textContent = t('nav.games');
+  if (sideHeads[1]) sideHeads[1].textContent = t('nav.live');
+  if (sideHeads[2]) sideHeads[2].textContent = t('mm.elsewhere');
+
+  const gamesLabel = $('#gamesBtn .games-label');
+  if (gamesLabel) gamesLabel.textContent = t('nav.games');
+  const gamesMenu = $('#gamesMenu');
+  if (gamesMenu) {
+    gamesMenu.setAttribute('aria-label', t('nav.games'));
+    $$('a[role="menuitem"]', gamesMenu).forEach((link, index) => {
+      const key = index === 0 ? ['nav.oshi', 'games.oshiDesc'] : ['nav.sorter', 'games.sorterDesc'];
+      link.innerHTML = `<b>${esc(t(key[0]))}</b><span>${esc(t(key[1]))}</span>`;
+    });
+  }
 
   /* Hero */
   const eyebrow = $('.hero-eyebrow');
@@ -10033,6 +10165,7 @@ function boot() {
   initVideos();
   initStats();
   initNavigation();
+  initNavGames();
   initReveal();
 
   const year = $('#year');
