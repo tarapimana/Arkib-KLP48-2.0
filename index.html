@@ -4830,6 +4830,149 @@ body {
 
 .hero-inner { position: relative; z-index: 2; }
 
+/* Hero background video controls */
+.hero-media,
+.hero-scrim { transition: opacity 0.4s ease; }
+.hero.media-off .hero-media,
+.hero.media-off .hero-scrim { opacity: 0; }
+
+.media-dock {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 950;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.media-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 214px;
+  padding: 8px;
+  border: 1px solid rgba(211, 243, 107, 0.45);
+  border-radius: 16px;
+  background: rgba(9, 38, 23, 0.95);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transform-origin: bottom right;
+  transform: translateY(8px) scale(0.96);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+
+.media-dock.open .media-panel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+}
+
+.media-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 11px;
+  border: 1px solid rgba(211, 243, 107, 0.2);
+  border-radius: 10px;
+  background: rgba(5, 18, 11, 0.55);
+  color: #f3f1e3;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s;
+}
+
+.media-row:hover {
+  background: rgba(16, 48, 29, 0.85);
+  border-color: rgba(211, 243, 107, 0.45);
+}
+
+.media-ico {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  color: var(--lime);
+}
+
+.media-ico svg { width: 100%; height: 100%; }
+
+.media-label { flex: 1 1 auto; }
+
+.media-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 19px;
+  border-radius: 999px;
+  background: rgba(211, 243, 107, 0.16);
+  border: 1px solid rgba(211, 243, 107, 0.3);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.media-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #e9e6d6;
+  transition: transform 0.2s ease, background 0.2s;
+}
+
+.media-row[aria-checked="true"] .media-switch {
+  background: var(--lime);
+  border-color: var(--lime);
+}
+
+.media-row[aria-checked="true"] .media-switch::after {
+  transform: translateX(15px);
+  background: #08180f;
+}
+
+.media-fab {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--lime);
+  color: #08180f;
+  cursor: pointer;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.media-fab svg { width: 20px; height: 20px; fill: currentColor; }
+
+.media-fab:hover { transform: translateY(-2px); box-shadow: 0 16px 30px rgba(0, 0, 0, 0.48); }
+
+.media-fab:focus-visible,
+.media-row:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .media-dock { right: 16px; bottom: 16px; }
+  .media-panel { width: 200px; }
+  .media-fab { width: 46px; height: 46px; }
+}
+
 /* Hero polaroid collage on the dark stage */
 .hero-visual { justify-self: end; max-width: 600px; }
 .pol {
@@ -6796,6 +6939,28 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
   
 </main>
 
+<div class="media-dock" id="mediaDock">
+  <div class="media-panel" id="mediaPanel">
+    <button type="button" class="media-row" id="soundToggle" role="switch" aria-checked="false">
+      <span class="media-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.2L12 18.4V5.6L7.2 9.5H4z"/><path d="M15.5 8.6a5 5 0 0 1 0 6.8"/><path d="M18 6.2a8.4 8.4 0 0 1 0 11.6"/></svg>
+      </span>
+      <span class="media-label" id="soundLabel">Enable sound</span>
+      <span class="media-switch" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="media-row" id="hideToggle" role="switch" aria-checked="false">
+      <span class="media-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.2A10.8 10.8 0 0 1 12 5.1c5 0 8.6 4 9.6 6.9-.3.9-1 2.1-2 3.2"/><path d="M6.2 6.7C3.9 8.2 2.7 10.3 2.4 12c1 2.9 4.5 6.9 9.6 6.9 1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+      </span>
+      <span class="media-label" id="hideLabel">Hide content</span>
+      <span class="media-switch" aria-hidden="true"></span>
+    </button>
+  </div>
+  <button type="button" class="media-fab" id="mediaFab" aria-expanded="false" aria-controls="mediaPanel" aria-label="Display options">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+  </button>
+</div>
+
 <footer class="footer">
   <div class="wrap">
     <p class="foot-brand" aria-hidden="true">Arkib KLP48</p>
@@ -6995,6 +7160,9 @@ const L10N = {
     'hero.stat2': 'Upcoming events',
     'hero.stat3': 'Videos',
     'hero.credit': 'Portraits & footage',
+    'dock.label': 'Display options',
+    'dock.sound': 'Enable sound',
+    'dock.hide': 'Hide content',
     'schedule.kicker': 'Schedule',
     'schedule.h2': 'Forty dates.<br><em>Two months.</em>',
     'schedule.copy': 'Theatre shows, mall stages, fan-club calls, and three birthday parties \u2014 the complete run kept as it was announced. Where there\u2019s a public post, the date links back to the source.',
@@ -7206,6 +7374,9 @@ const L10N = {
     'hero.stat2': 'Acara akan datang',
     'hero.stat3': 'Video',
     'hero.credit': 'Potret & rakaman',
+    'dock.label': 'Pilihan paparan',
+    'dock.sound': 'Hidupkan bunyi',
+    'dock.hide': 'Sembunyikan kandungan',
     'schedule.kicker': 'Jadual',
     'schedule.h2': 'Empat puluh tarikh.<br><em>Dua bulan.</em>',
     'schedule.copy': 'Persembahan teater, pentas pusat beli-belah, panggilan kelab peminat dan tiga majlis hari jadi \u2014 keseluruhan jadual disimpan seperti yang diumumkan. Jika ada siaran awam, tarikh itu dipautkan ke sumbernya.',
@@ -7556,6 +7727,7 @@ function initHero() {
 function initHeroVideo() {
   const video = $('#heroVideo');
   if (!video) return;
+  const hero = $('.hero');
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) {
     video.removeAttribute('autoplay');
@@ -7563,6 +7735,7 @@ function initHeroVideo() {
     return;
   }
   const play = () => {
+    if (hero && hero.classList.contains('media-off')) return;
     const attempt = video.play();
     if (attempt && attempt.catch) attempt.catch(() => {});
   };
@@ -7583,6 +7756,72 @@ function initHeroVideo() {
 
 /* Ring text: place every character on the circle by measured width so the
    spacing stays even all the way round (no seam, no gap, no clipping). */
+function initMediaDock() {
+  const dock = $('#mediaDock');
+  const fab = $('#mediaFab');
+  const hero = $('.hero');
+  const video = $('#heroVideo');
+  const soundToggle = $('#soundToggle');
+  const hideToggle = $('#hideToggle');
+  if (!dock || !fab || !soundToggle || !hideToggle) return;
+
+  const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const setOpen = (open) => {
+    dock.classList.toggle('open', open);
+    fab.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+
+  fab.addEventListener('click', () => setOpen(!dock.classList.contains('open')));
+  document.addEventListener('click', (event) => {
+    if (dock.classList.contains('open') && !dock.contains(event.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setOpen(false);
+  });
+
+  let soundOn = false;
+  const applySound = () => {
+    soundToggle.setAttribute('aria-checked', soundOn ? 'true' : 'false');
+    if (!video) return;
+    video.muted = !soundOn;
+    if (soundOn) {
+      video.volume = 0.6;
+      if (!hero || !hero.classList.contains('media-off')) {
+        const attempt = video.play();
+        if (attempt && attempt.catch) attempt.catch(() => {});
+      }
+    }
+  };
+  soundToggle.addEventListener('click', () => {
+    soundOn = !soundOn;
+    applySound();
+  });
+
+  let mediaOff = false;
+  try {
+    mediaOff = localStorage.getItem('arkib.hero.media') === '1';
+  } catch (err) {}
+  const applyMedia = () => {
+    hideToggle.setAttribute('aria-checked', mediaOff ? 'true' : 'false');
+    if (hero) hero.classList.toggle('media-off', mediaOff);
+    if (!video) return;
+    if (mediaOff) {
+      video.pause();
+    } else if (!reduceMotion()) {
+      const attempt = video.play();
+      if (attempt && attempt.catch) attempt.catch(() => {});
+    }
+  };
+  hideToggle.addEventListener('click', () => {
+    mediaOff = !mediaOff;
+    try {
+      localStorage.setItem('arkib.hero.media', mediaOff ? '1' : '0');
+    } catch (err) {}
+    applyMedia();
+  });
+  applyMedia();
+}
+
 function initSeal() {
   const svg = $('.seal-ring');
   if (!svg || !svg.dataset.ring) return;
@@ -9990,6 +10229,12 @@ function applyStatic() {
   }
 
   /* Hero */
+  const dockFab = $('#mediaFab');
+  if (dockFab) dockFab.setAttribute('aria-label', t('dock.label'));
+  const dockSound = $('#soundLabel');
+  if (dockSound) dockSound.textContent = t('dock.sound');
+  const dockHide = $('#hideLabel');
+  if (dockHide) dockHide.textContent = t('dock.hide');
   const eyebrow = $('.hero-eyebrow');
   if (eyebrow) {
     const clock = $('#klClock');
@@ -10288,6 +10533,7 @@ function boot() {
   if (PAGE === 'home') {
     initHero();
     initHeroVideo();
+    initMediaDock();
     initSeal();
     initSchedule();
     initRoster();
