@@ -3730,7 +3730,6 @@ kbd {
   text-transform: uppercase;
   color: var(--lime);
 }
-.live-btn { background: var(--lime); color: var(--ink); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
@@ -5610,7 +5609,6 @@ kbd {
 .live-detail p { color: var(--text-faint); }
 .live-detail em { color: var(--lime-ink); }
 
-.live-btn { background: var(--lime); color: #08180f; border-color: var(--lime-ink); }
 
 /* ---------- Discography ---------- */
 .disc-years { color: var(--text-faint); }
@@ -6735,8 +6733,6 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
               <em id="liveLast">Latest upload &middot; &mdash;</em>
             </div>
           </div>
-
-          <a class="btn live-btn" href="https://www.youtube.com/@KLP48/videos" target="_blank" rel="noopener noreferrer">KLP48 on YouTube <span class="arr">&nearr;</span></a>
         </div>
       </div>
     </div>
@@ -7065,7 +7061,6 @@ const L10N = {
     'live.none': 'No broadcast detected',
     'live.static': 'Status is a static placeholder in this fan build \u2014 not a real-time signal.',
     'live.upload': 'Latest upload',
-    'live.btn': 'KLP48 on YouTube',
     'disc.kicker': 'Discography',
     'disc.h2': 'Eight releases.<br><em>One heartbeat.</em>',
     'disc.copy': 'From \u201CHeavy Rotation\u201D to the Pok\u00E9mon theme \u2014 the singles that soundtracked the green room, newest first.',
@@ -7267,7 +7262,6 @@ const L10N = {
     'live.none': 'Tiada siaran dikesan',
     'live.static': 'Status ialah pemegang tempat statik dalam binaan peminat ini \u2014 bukan isyarat masa nyata.',
     'live.upload': 'Muat naik terkini',
-    'live.btn': 'KLP48 di YouTube',
     'disc.kicker': 'Diskografi',
     'disc.h2': 'Lapan rilisan.<br><em>Satu degupan.</em>',
     'disc.copy': 'Daripada \u201CHeavy Rotation\u201D hingga lagu tema Pok\u00E9mon \u2014 single yang menjadi muzik latar bilik hijau, terbaharu dahulu.',
@@ -9892,8 +9886,6 @@ function applyStatic() {
     if (none) none.innerHTML = `<i class="live-led" aria-hidden="true"></i>${t('live.none')}`;
     const staticNote = $('.live-detail p');
     if (staticNote) staticNote.textContent = t('live.static');
-    const liveBtn = $('.live-btn');
-    if (liveBtn) liveBtn.innerHTML = `${t('live.btn')} <span class="arr">&nearr;</span>`;
   }
 
   /* Schedule */
