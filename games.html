@@ -4808,13 +4808,23 @@ body {
   transform: scale(1.08);
 }
 
+.hero-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 64% 26%;
+  display: block;
+  filter: saturate(0.92) brightness(0.78) contrast(1.02);
+  transform: scale(1.02);
+}
+
 .hero-scrim {
   position: absolute;
   inset: 0;
   z-index: 1;
   background:
-    linear-gradient(90deg, #06150e 0%, rgba(6, 21, 14, 0.95) 30%, rgba(6, 21, 14, 0.68) 56%, rgba(6, 21, 14, 0.34) 100%),
-    linear-gradient(0deg, #06150e 1%, rgba(6, 21, 14, 0) 34%),
+    linear-gradient(90deg, #06150e 0%, rgba(6, 21, 14, 0.97) 34%, rgba(6, 21, 14, 0.82) 58%, rgba(6, 21, 14, 0.46) 100%),
+    linear-gradient(0deg, #06150e 1%, rgba(6, 21, 14, 0) 38%),
     radial-gradient(760px 520px at 78% 26%, rgba(211, 243, 107, 0.08), transparent 72%);
 }
 
@@ -5971,9 +5981,10 @@ html[data-theme="light"] .album:focus-visible .cover {
   .hero-grid { grid-template-columns: 1fr; gap: 28px; }
   .seal { top: -16px; right: 0; }
   .hero-media img { object-position: 70% 16%; filter: blur(4px) brightness(0.6); }
+  .hero-media video { object-position: 52% 20%; filter: saturate(0.9) brightness(0.66); }
   .hero-scrim {
     background:
-      linear-gradient(180deg, rgba(6, 21, 14, 0.8) 0%, rgba(6, 21, 14, 0.58) 36%, rgba(6, 21, 14, 0.9) 76%, #06150e 100%);
+      linear-gradient(180deg, rgba(6, 21, 14, 0.86) 0%, rgba(6, 21, 14, 0.68) 36%, rgba(6, 21, 14, 0.92) 76%, #06150e 100%);
   }
   .hero-copy-col { max-width: 560px; }
   .hero-credit { display: none; }
@@ -6785,7 +6796,7 @@ const L10N = {
     'hero.stat1': 'Active members',
     'hero.stat2': 'Upcoming events',
     'hero.stat3': 'Videos',
-    'hero.credit': 'Portraits',
+    'hero.credit': 'Portraits & footage',
     'schedule.kicker': 'Schedule',
     'schedule.h2': 'Forty dates.<br><em>Two months.</em>',
     'schedule.copy': 'Theatre shows, mall stages, fan-club calls, and three birthday parties \u2014 the complete run kept as it was announced. Where there\u2019s a public post, the date links back to the source.',
@@ -6996,7 +7007,7 @@ const L10N = {
     'hero.stat1': 'Anggota aktif',
     'hero.stat2': 'Acara akan datang',
     'hero.stat3': 'Video',
-    'hero.credit': 'Potret',
+    'hero.credit': 'Potret & rakaman',
     'schedule.kicker': 'Jadual',
     'schedule.h2': 'Empat puluh tarikh.<br><em>Dua bulan.</em>',
     'schedule.copy': 'Persembahan teater, pentas pusat beli-belah, panggilan kelab peminat dan tiga majlis hari jadi \u2014 keseluruhan jadual disimpan seperti yang diumumkan. Jika ada siaran awam, tarikh itu dipautkan ke sumbernya.',
@@ -7342,6 +7353,34 @@ function initHero() {
   }
   const sticker = $('#stickerActive');
   if (sticker) sticker.textContent = `${members.filter((m) => m.cat === 'active').length} ${t('cat.active').toUpperCase()}`;
+}
+
+function initHeroVideo() {
+  const video = $('#heroVideo');
+  if (!video) return;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) {
+    video.removeAttribute('autoplay');
+    video.pause();
+    return;
+  }
+  const play = () => {
+    const attempt = video.play();
+    if (attempt && attempt.catch) attempt.catch(() => {});
+  };
+  play();
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) play();
+        else video.pause();
+      });
+    }, { threshold: 0.04 }).observe(video);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) video.pause();
+    else if (video.getBoundingClientRect().bottom > 0) play();
+  });
 }
 
 /* Ring text: place every character on the circle by measured width so the
@@ -10050,6 +10089,7 @@ function boot() {
 
   if (PAGE === 'home') {
     initHero();
+    initHeroVideo();
     initSeal();
     initSchedule();
     initRoster();
