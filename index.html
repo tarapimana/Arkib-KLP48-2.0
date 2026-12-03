@@ -2662,16 +2662,6 @@ section[id], main[id] { scroll-margin-top: 92px; }
   outline: none;
 }
 
-.sched-foot {
-  margin: 24px 0 0;
-  max-width: 74ch;
-  font-size: 9px;
-  line-height: 1.65;
-  letter-spacing: 0.03em;
-  color: #6c7d71;
-}
-.sched-foot a { border-bottom: 1px solid var(--line); text-decoration: none; }
-
 /* ---------- News layout ---------- */
 .news-layout {
   display: grid;
@@ -5204,8 +5194,6 @@ html[data-theme="light"] .sb-control select { color-scheme: light; }
 .smore:hover,
 .smore[aria-expanded="true"] { color: var(--lime-ink); border-color: var(--line); background: rgba(211, 243, 107, 0.07); }
 
-.sched-foot { color: var(--text-faint); }
-.sched-foot a { color: var(--text-dim); border-bottom-color: var(--line-soft); }
 
 /* ---------- News ---------- */
 .news-wrap {
@@ -6619,11 +6607,6 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
       </div>
 
       <div class="video-grid" id="videoGrid"></div>
-
-      <p class="sched-foot">
-        Thumbnails are kept locally for the archive; playback happens on the official
-        YouTube and TikTok channels.
-      </p>
     </div>
   </section>
 
@@ -7049,7 +7032,6 @@ const L10N = {
     'video.h2': 'The moving<br><em>archive.</em>',
     'video.copy': 'Twelve recent cuts \u2014 six from YouTube, six from TikTok. Performances, backstage chaos, and the clips that never made the news page.',
     'video.note': 'Recent cuts \u00B7 plays right here',
-    'video.foot': 'Thumbnails are kept locally for the archive; playback streams in from the official YouTube and TikTok channels.',
     'video.watch': 'Watch',
     'oshi.kicker': 'Games \u00B7 Oshi Reel',
     'oshi.h2': 'Let the archive<br><em>choose your oshi.</em>',
@@ -7251,7 +7233,6 @@ const L10N = {
     'video.h2': 'Arkib<br><em>bergerak.</em>',
     'video.copy': 'Dua belas klip terkini \u2014 enam daripada YouTube, enam daripada TikTok. Persembahan, kekecohan di belakang pentas dan klip yang tidak pernah masuk halaman berita.',
     'video.note': 'Klip terkini \u00B7 main di sini',
-    'video.foot': 'Gambar kecil disimpan secara tempatan untuk arkib; main balik distrim daripada saluran rasmi YouTube dan TikTok.',
     'video.watch': 'Tonton',
     'oshi.kicker': 'Permainan \u00B7 Oshi Reel',
     'oshi.h2': 'Biarkan arkib<br><em>pilih oshi anda.</em>',
@@ -9995,8 +9976,6 @@ function applyStatic() {
   });
   const videoNote = $('#videos .sched-tools .sched-note');
   if (videoNote) videoNote.textContent = t('video.note');
-  const videoFoot = $('#videos .sched-foot');
-  if (videoFoot) videoFoot.textContent = t('video.foot');
 
   /* Oshi reel status */
   if (!spinning) {
