@@ -1152,20 +1152,15 @@ section[id], main[id] { scroll-margin-top: 92px; }
 .disc-wrap { position: relative; }
 
 .disc-scroll {
-  display: flex;
-  gap: 18px;
-  overflow-x: auto;
+  --card: 264px;
+  position: relative;
+  height: calc(var(--card) + 118px);
   padding: 4px 4px 8px;
-  scroll-snap-type: x mandatory;
-  scroll-padding-left: 4px;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  perspective: 1500px;
+  perspective-origin: 50% 30%;
+  overflow: hidden;
+  touch-action: pan-y;
 }
-
-.disc-scroll.flowing { scroll-snap-type: none; }
-
-.disc-scroll::-webkit-scrollbar { display: none; }
 
 .disc-scroll:focus-visible {
   outline: 2px dashed var(--lime);
@@ -1173,20 +1168,38 @@ section[id], main[id] { scroll-margin-top: 92px; }
   border-radius: 18px;
 }
 
-.album {
-  flex: 0 0 264px;
-  scroll-snap-align: start;
+.disc-scroll .album {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: var(--card);
+  margin-left: calc(var(--card) / -2);
   text-decoration: none;
   color: inherit;
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-  transition-delay: calc(var(--i, 0) * 60ms);
+  transform-origin: 50% 40%;
+  transition: transform 0.75s cubic-bezier(0.22, 0.9, 0.24, 1), opacity 0.45s ease;
+  will-change: transform;
 }
 
-.album.in { opacity: 1; transform: none; }
-.album:hover,
-.album:focus-visible { transform: translateY(-6px); transition-delay: 0s; }
+.disc-scroll .album .meta,
+.disc-scroll .album h3 {
+  transition: opacity 0.3s ease;
+}
+
+.disc-scroll .album:not(.is-active) .meta,
+.disc-scroll .album:not(.is-active) h3 {
+  opacity: 0;
+}
+
+.disc-scroll .album .cover {
+  box-shadow: 0 26px 60px -34px rgba(0, 0, 0, 0.85);
+}
+
+.disc-scroll .album.is-active .cover {
+  border-color: rgba(211, 243, 107, 0.35);
+  box-shadow: 0 34px 70px -30px rgba(0, 0, 0, 0.9);
+}
 
 .album .cover {
   position: relative;
@@ -7690,130 +7703,89 @@ function discCards() {
     </a>`).join('');
 }
 
-function revealAlbums() {
+
+let discIndex = 0;
+let discTimer = 0;
+let discPaused = false;
+
+function discCount() {
+  const rail = $('#discScroll');
+  return rail ? $$('.album', rail).length : 0;
+}
+
+function layoutDisc() {
   const rail = $('#discScroll');
   if (!rail) return;
   const albums = $$('.album', rail);
-  if (!albums.length) return;
-  albums.forEach((album) => album.classList.remove('in'));
-  const show = () => albums.forEach((album) => album.classList.add('in'));
-  const box = rail.getBoundingClientRect();
-  if (!('IntersectionObserver' in window) || (box.top < window.innerHeight && box.bottom > 0)) {
-    show();
-    return;
-  }
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      show();
-      observer.disconnect();
-    });
-  }, { threshold: 0.15 });
-  observer.observe(rail);
+  const total = albums.length;
+  if (!total) return;
+  discIndex = ((discIndex % total) + total) % total;
+  const base = albums[0].offsetWidth || 264;
+  const dx = base * 0.74;
+
+  albums.forEach((album, i) => {
+    let offset = i - discIndex;
+    if (offset > total / 2) offset -= total;
+    if (offset < -total / 2) offset += total;
+    const distance = Math.abs(offset);
+    const depth = Math.min(distance, 3);
+    album.style.transform =
+      `translateX(${(offset * dx).toFixed(1)}px) ` +
+      `translateZ(${(-depth * 150).toFixed(1)}px) ` +
+      `rotateY(${(offset * -18).toFixed(1)}deg) ` +
+      `scale(${(1 - depth * 0.04).toFixed(3)})`;
+    album.style.opacity = distance > 3 ? '0' : String(distance === 0 ? 1 : Math.max(0.18, 0.9 - depth * 0.22));
+    album.style.zIndex = String(30 - distance);
+    album.style.pointerEvents = distance > 3 ? 'none' : 'auto';
+    album.classList.toggle('is-active', offset === 0);
+    album.tabIndex = offset === 0 ? 0 : -1;
+    if (offset === 0) album.removeAttribute('aria-hidden');
+    else album.setAttribute('aria-hidden', 'true');
+  });
+
+  updateDiscRail();
 }
 
 function updateDiscRail() {
   const rail = $('#discScroll');
   if (!rail) return;
-  const total = RELEASES.length;
-  const seam = Number(rail.dataset.seam || 0);
-  const raw = rail.scrollLeft;
-  const content = seam > 0 ? seam : rail.scrollWidth;
-  const max = Math.max(0, content - rail.clientWidth);
-  const x = seam > 0 ? ((raw % seam) + seam) % seam : Math.max(0, Math.min(raw, max));
+  const total = discCount();
+  if (!total) return;
+  const count = $('#discCount');
+  if (count) {
+    const pad = (value) => String(value).padStart(2, '0');
+    count.innerHTML = `${pad(discIndex + 1)}<em> / ${pad(total)}</em>`;
+  }
   const progress = $('#discProgress');
   if (progress) {
-    const track = rail.clientWidth;
-    const width = content ? Math.min(track, (track * track) / content) : track;
+    const track = (progress.parentElement?.clientWidth || 0);
+    const width = track / total;
     const travel = track - width;
     progress.style.width = `${width.toFixed(1)}px`;
-    progress.style.transform = `translateX(${(max > 0 ? (x / max) * travel : 0).toFixed(1)}px)`;
-  }
-  const albums = $$('#discScroll .album');
-  if (albums.length && total) {
-    const card = albums[0].getBoundingClientRect().width + 18;
-    const first = Math.max(1, Math.min(total, Math.floor((x + 2) / card) + 1));
-    const last = Math.max(first, Math.min(total, Math.floor((x + rail.clientWidth - 4) / card) + 1));
-    const count = $('#discCount');
-    const pad = (value) => String(value).padStart(2, '0');
-    if (count) count.innerHTML = `${pad(first)}\u2013${pad(last)}<em>/ ${pad(total)}</em>`;
+    progress.style.transform = `translateX(${((discIndex / Math.max(1, total - 1)) * travel).toFixed(1)}px)`;
   }
   const prev = $('#discPrev');
   const next = $('#discNext');
-  const atEnd = seam === 0 && x >= max - 1;
-  if (prev) { prev.disabled = seam === 0 && x <= 1; prev.setAttribute('aria-disabled', String(prev.disabled)); }
-  if (next) { next.disabled = atEnd; next.setAttribute('aria-disabled', String(atEnd)); }
+  if (prev) { prev.disabled = false; prev.setAttribute('aria-disabled', 'false'); }
+  if (next) { next.disabled = false; next.setAttribute('aria-disabled', 'false'); }
 }
 
-/* The rail drifts on its own, marquee-style: one cloned set of covers
-   makes the loop seamless, and hovering or touching holds it still. */
-const discFlow = { raf: 0, last: 0, tick: 0, seam: 0, wheelTimer: 0 };
-const discHolds = new Set();
-
-function holdDiscFlow(reason, on) {
-  if (on) discHolds.add(reason);
-  else discHolds.delete(reason);
+function stepDisc(delta) {
+  const total = discCount();
+  if (!total) return;
+  discIndex += delta;
+  layoutDisc();
+  restartDiscTimer();
 }
 
-function startDiscFlow() {
-  const rail = $('#discScroll');
-  if (!rail) return;
-  cancelAnimationFrame(discFlow.raf);
-  $$('.album[data-clone]', rail).forEach((clone) => clone.remove());
-  rail.dataset.seam = '';
-  discFlow.seam = 0;
-  discHolds.clear();
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    rail.classList.remove('flowing');
-    return;
-  }
-
-  const originals = $$('.album', rail);
-  if (!originals.length) return;
-  originals.forEach((album) => {
-    const clone = album.cloneNode(true);
-    clone.dataset.clone = '1';
-    clone.setAttribute('aria-hidden', 'true');
-    clone.querySelectorAll('a').forEach((link) => link.setAttribute('tabindex', '-1'));
-    rail.appendChild(clone);
-  });
-
-  const firstClone = rail.querySelector('.album[data-clone]');
-  const seam = firstClone ? firstClone.offsetLeft - originals[0].offsetLeft : 0;
-  if (!seam) return;
-  discFlow.seam = seam;
-  rail.dataset.seam = String(seam);
-  rail.classList.add('flowing');
-
-  const loop = (time) => {
-    const dt = discFlow.last ? Math.min(80, time - discFlow.last) : 16;
-    discFlow.last = time;
-    if (!discHolds.size && !document.hidden) {
-      rail.scrollLeft += (34 * dt) / 1000;
-      if (rail.scrollLeft >= discFlow.seam) rail.scrollLeft -= discFlow.seam;
-      discFlow.tick += dt;
-      if (discFlow.tick >= 160) {
-        discFlow.tick = 0;
-        updateDiscRail();
-      }
-    }
-    discFlow.raf = requestAnimationFrame(loop);
-  };
-  discFlow.raf = requestAnimationFrame(loop);
-
-  rail.addEventListener('pointerenter', (event) => {
-    if (event.pointerType === 'mouse') holdDiscFlow('hover', true);
-  });
-  rail.addEventListener('pointerleave', () => holdDiscFlow('hover', false));
-  rail.addEventListener('focusin', () => holdDiscFlow('focus', true));
-  rail.addEventListener('focusout', () => holdDiscFlow('focus', false));
-  rail.addEventListener('touchstart', () => holdDiscFlow('touch', true), { passive: true });
-  rail.addEventListener('touchend', () => holdDiscFlow('touch', false));
-  rail.addEventListener('wheel', () => {
-    holdDiscFlow('wheel', true);
-    window.clearTimeout(discFlow.wheelTimer);
-    discFlow.wheelTimer = window.setTimeout(() => holdDiscFlow('wheel', false), 1200);
-  }, { passive: true });
+function restartDiscTimer() {
+  window.clearInterval(discTimer);
+  if (discPaused || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  discTimer = window.setInterval(() => {
+    if (document.hidden) return;
+    discIndex += 1;
+    layoutDisc();
+  }, 4800);
 }
 
 function initDiscography() {
@@ -7821,49 +7793,48 @@ function initDiscography() {
   if (!rail) return;
 
   rail.innerHTML = discCards();
-  revealAlbums();
-  updateDiscRail();
+  discIndex = 0;
+  layoutDisc();
+  restartDiscTimer();
 
-  const step = () => {
-    const album = rail.querySelector('.album');
-    return album ? album.getBoundingClientRect().width + 18 : 280;
-  };
-  const seek = (delta) => {
-    holdDiscFlow('seek', true);
-    rail.scrollBy({ left: delta, behavior: 'smooth' });
-    window.clearTimeout(discFlow.seekTimer);
-    discFlow.seekTimer = window.setTimeout(() => holdDiscFlow('seek', false), 480);
-  };
-  $('#discPrev')?.addEventListener('click', () => seek(-step()));
-  $('#discNext')?.addEventListener('click', () => seek(step()));
+  $('#discPrev')?.addEventListener('click', () => stepDisc(-1));
+  $('#discNext')?.addEventListener('click', () => stepDisc(1));
 
-  rail.addEventListener('scroll', () => {
-    if (discFlow.seam && rail.scrollLeft >= discFlow.seam) rail.scrollLeft -= discFlow.seam;
-    updateDiscRail();
-  }, { passive: true });
-  startDiscFlow();
+  rail.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    stepDisc(event.key === 'ArrowLeft' ? -1 : 1);
+  });
+
   rail.addEventListener('click', (event) => {
     const album = event.target.closest('.album');
     if (!album) return;
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!album.classList.contains('is-active')) {
+      event.preventDefault();
+      const albums = $$('.album', rail);
+      discIndex = albums.indexOf(album);
+      layoutDisc();
+      restartDiscTimer();
+      return;
+    }
     const title = album.querySelector('h3')?.textContent || '';
     const cover = album.querySelector('.cover img')?.getAttribute('src') || '';
     if (openPlayer(title, album.getAttribute('href'), cover)) event.preventDefault();
   });
-  rail.addEventListener('keydown', (event) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    event.preventDefault();
-    seek(event.key === 'ArrowLeft' ? -step() : step());
+
+  const hold = (state) => {
+    discPaused = state;
+    restartDiscTimer();
+  };
+  rail.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'mouse') hold(true);
   });
-  window.addEventListener('resize', () => {
-    const first = rail.querySelector('.album');
-    const clone = rail.querySelector('.album[data-clone]');
-    if (first && clone) {
-      discFlow.seam = clone.offsetLeft - first.offsetLeft;
-      rail.dataset.seam = String(discFlow.seam);
-    }
-    updateDiscRail();
-  });
+  rail.addEventListener('pointerleave', () => hold(false));
+  rail.addEventListener('focusin', () => hold(true));
+  rail.addEventListener('focusout', () => hold(false));
+
+  window.addEventListener('resize', layoutDisc);
 }
 
 /* ---------- Birthdays ---------- */
@@ -9617,9 +9588,8 @@ function refreshDynamic() {
   const rail = $('#discScroll');
   if (rail) {
     rail.innerHTML = discCards();
-    revealAlbums();
-    updateDiscRail();
-    startDiscFlow();
+    layoutDisc();
+    restartDiscTimer();
   }
 
   initBirthday();
