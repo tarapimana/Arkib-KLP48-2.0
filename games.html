@@ -10262,9 +10262,10 @@ function applyStatic() {
   if (upHead) upHead.textContent = t('bday.upcoming');
 
   /* Videos */
-  $$('#videoFilters .filter').forEach((button, index) => {
-    const label = index === 0 ? t('schedule.all') : index === 1 ? 'YouTube' : 'TikTok';
-    setFilterLabel(button, label);
+  const videoFilterLabels = { all: t('schedule.all'), youtube: 'YouTube', shorts: 'Shorts', tiktok: 'TikTok' };
+  $$('#videoFilters .filter').forEach((button) => {
+    const label = videoFilterLabels[button.dataset.vfilter];
+    if (label) setFilterLabel(button, label);
   });
   const videoNote = $('#videos .sched-tools .sched-note');
   if (videoNote) videoNote.textContent = t('video.note');
