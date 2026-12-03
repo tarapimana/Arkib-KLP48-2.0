@@ -6638,10 +6638,11 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
       <a href="games.html#sorter">Song Sorter</a>
       <p class="mm-side-head">Live</p>
       <a href="games.html#live">Live <em>BETA</em></a>
-      <p class="mm-side-head">Elsewhere</p>
-      <a href="https://klp48.my" target="_blank" rel="noopener noreferrer">Official site &nearr;</a>
-      <a href="https://www.youtube.com/@KLP48" target="_blank" rel="noopener noreferrer">YouTube &nearr;</a>
+      <p class="mm-side-head">KLP48 Official Directory</p>
       <a href="https://www.instagram.com/klp48_official" target="_blank" rel="noopener noreferrer">Instagram &nearr;</a>
+      <a href="https://www.tiktok.com/@klp48_official?lang=en" target="_blank" rel="noopener noreferrer">TikTok &nearr;</a>
+      <a href="https://x.com/KLP48official" target="_blank" rel="noopener noreferrer">X &nearr;</a>
+      <a href="https://www.youtube.com/@KLP48" target="_blank" rel="noopener noreferrer">YouTube &nearr;</a>
     </div>
   </div>
   <div class="mm-foot">
@@ -7232,8 +7233,7 @@ const L10N = {
     'nav.home': 'Home',
     'games.oshiDesc': 'Spin the reel for today\u2019s oshi',
     'games.sorterDesc': 'Rank all fourteen songs',
-    'mm.elsewhere': 'Elsewhere',
-    'mm.officialSite': 'Official site',
+    'mm.directory': 'KLP48 Official Directory',
     'aria.openIndex': 'Open index',
     'hero.eyebrowA': 'Fan archive',
     'hero.eyebrowB': 'Kuala Lumpur',
@@ -7445,8 +7445,7 @@ const L10N = {
     'nav.home': 'Utama',
     'games.oshiDesc': 'Putar gelung untuk oshi hari ini',
     'games.sorterDesc': 'Susun kesemua empat belas lagu',
-    'mm.elsewhere': 'Di tempat lain',
-    'mm.officialSite': 'Laman rasmi',
+    'mm.directory': 'Direktori Rasmi KLP48',
     'aria.openIndex': 'Buka indeks',
     'hero.eyebrowA': 'Arkib peminat',
     'hero.eyebrowB': 'Kuala Lumpur',
@@ -10315,7 +10314,7 @@ function applyStatic() {
     const num = link.querySelector('span');
     link.innerHTML = `${num ? `<span>${num.textContent}</span>` : ''}${t(key)}`;
   });
-  const sideKeys = { '#oshi': 'nav.oshi', '#sorter': 'nav.sorter', '#live': 'nav.live', 'https://klp48.my': 'mm.officialSite' };
+  const sideKeys = { '#oshi': 'nav.oshi', '#sorter': 'nav.sorter', '#live': 'nav.live' };
   $$('#mobileMenu .mm-side a').forEach((link) => {
     const key = sideKeys[sectionKey(link.getAttribute('href'))];
     if (!key) return;
@@ -10326,7 +10325,7 @@ function applyStatic() {
   const sideHeads = $$('#mobileMenu .mm-side-head');
   if (sideHeads[0]) sideHeads[0].textContent = t('nav.games');
   if (sideHeads[1]) sideHeads[1].textContent = t('nav.live');
-  if (sideHeads[2]) sideHeads[2].textContent = t('mm.elsewhere');
+  if (sideHeads[2]) sideHeads[2].textContent = t('mm.directory');
 
   const gamesLabel = $('#gamesBtn .games-label');
   if (gamesLabel) gamesLabel.textContent = t('nav.games');
