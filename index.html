@@ -3393,12 +3393,6 @@ button.bc-cell { cursor: pointer; }
   font-size: clamp(2.6rem, 6vw, 4.4rem);
   line-height: 0.9;
 }
-.duel-fallback i {
-  font-style: normal;
-  font-size: 7px;
-  letter-spacing: 0.3em;
-  color: rgba(242, 237, 223, 0.6);
-}
 .duel-fallback-title b {
   font-size: clamp(1.05rem, 2.3vw, 1.75rem);
   line-height: 1.08;
@@ -3407,7 +3401,6 @@ button.bc-cell { cursor: pointer; }
   text-wrap: balance;
   padding: 0 12%;
 }
-.duel-fallback-title i { margin-top: 10px; }
 .duel-body { display: flex; flex-direction: column; gap: 4px; flex: 1; padding: 12px 4px 4px; }
 .duel-cat {
   font-size: 6px;
@@ -3645,8 +3638,6 @@ kbd {
 .sr-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sr-art .duel-fallback b { font-size: 15px; }
 .sr-art .duel-fallback-title b { font-size: 7.5px; line-height: 1.1; padding: 0 2px; }
-.sr-art .duel-fallback-title i { display: none; }
-.sr-art .duel-fallback i { display: none; }
 .sr-info { display: flex; flex-direction: column; min-width: 0; }
 .sr-info b {
   font-size: 11px;
@@ -7367,8 +7358,6 @@ const L10N = {
     'sorter.placed': 'PLACED',
     'sorter.q': 'Which one wins?',
     'sorter.pick': 'Pick this',
-    'sorter.single': 'Single',
-    'sorter.unreleased': 'Unreleased',
     'sorter.restart': 'Shuffle & restart',
     'sorter.hint': 'Tap a cover, or press <kbd>1</kbd> / <kbd>2</kbd>',
     'sorter.result': 'Your song ranking',
@@ -7582,8 +7571,6 @@ const L10N = {
     'sorter.placed': 'DISUSUN',
     'sorter.q': 'Yang mana menang?',
     'sorter.pick': 'Pilih ini',
-    'sorter.single': 'Single',
-    'sorter.unreleased': 'Belum terbit',
     'sorter.restart': 'Kocok & mula semula',
     'sorter.hint': 'Ketik kulit lagu, atau tekan <kbd>1</kbd> / <kbd>2</kbd>',
     'sorter.result': 'Ranking lagu anda',
@@ -9859,8 +9846,7 @@ function shuffle(items) {
 function songArt(song) {
   if (song.cover) return `<img src="${song.cover}" alt="" decoding="async">`;
   const lines = song.title.split(/\s+/).map((word) => esc(word)).join('<br>');
-  const kind = /^unreleased/i.test(song.category || '') ? t('sorter.unreleased') : t('sorter.single');
-  return `<span class="duel-fallback duel-fallback-title"><b>${lines}</b><i>${esc(kind)}</i></span>`;
+  return `<span class="duel-fallback duel-fallback-title"><b>${lines}</b></span>`;
 }
 
 function fillDuel(side, song) {
