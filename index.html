@@ -1907,6 +1907,18 @@ section[id], main[id] { scroll-margin-top: 92px; }
   color: var(--text-faint);
 }
 .ms-count { font-weight: 600; letter-spacing: 0.1em; }
+.ms-group {
+  margin: 12px 0 2px;
+  padding: 0 6px;
+  font-family: var(--font-sans);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  list-style: none;
+}
+.ms-group:first-child { margin-top: 2px; }
 .ms-list {
   margin: 0;
   padding: 0;
@@ -1929,6 +1941,9 @@ section[id], main[id] { scroll-margin-top: 92px; }
   transition: background 0.2s;
 }
 .ms-item:hover { background: var(--paper-3); }
+.ms-item.is-past { opacity: 0.6; }
+.ms-item.is-past:hover { opacity: 1; }
+.ms-item.is-past .ms-date { color: var(--text-faint); }
 .ms-item:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
 .ms-date {
   font-size: 9px;
@@ -2429,6 +2444,37 @@ section[id], main[id] { scroll-margin-top: 92px; }
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+.sstatus.past { color: var(--text-faint); }
+
+.srow.is-past { opacity: 0.62; }
+.srow.is-past:hover { opacity: 1; }
+.srow.is-past .sdate b { color: var(--moss); }
+
+.sched-divider {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 2px;
+}
+.sched-divider[hidden] { display: none; }
+.sd-label {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--moss);
+  white-space: nowrap;
+}
+.sd-rule { flex: 1; height: 1px; background: var(--line); }
+.sd-count {
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  white-space: nowrap;
 }
 
 .sinfo { min-width: 0; }
@@ -6949,6 +6995,10 @@ const L10N = {
     'sched.show': 'Show',
     'sched.event': 'Event',
     'sched.next': 'Next up',
+    'sched.upcoming': 'Upcoming',
+    'sched.past': 'Past',
+    'sched.history': 'History',
+    'sched.historyCount': '{n} past dates',
     'sched.none': 'No dates match these filters.',
     'sched.cal': 'Add to calendar',
     'sched.source': 'Source',
@@ -7151,6 +7201,10 @@ const L10N = {
     'sched.show': 'Pertunjukan',
     'sched.event': 'Acara',
     'sched.next': 'Seterusnya',
+    'sched.upcoming': 'Akan datang',
+    'sched.past': 'Sudah lalu',
+    'sched.history': 'Sejarah',
+    'sched.historyCount': '{n} tarikh lalu',
     'sched.none': 'Tiada tarikh sepadan dengan penapis ini.',
     'sched.cal': 'Tambah ke kalendar',
     'sched.source': 'Sumber',
@@ -7681,16 +7735,22 @@ function renderMember(member) {
     if (schedCount) schedCount.textContent = dates.length ? t('modal.schedCount', { n: dates.length }) : '';
     const schedList = $('#mSched');
     if (schedList) {
-      schedList.innerHTML = dates.map((item) => {
+      const upcoming = dates.filter((item) => !schedIsPast(item));
+      const history = dates.filter((item) => schedIsPast(item)).sort((a, b) => b.date.localeCompare(a.date));
+      const rowFor = (item, isPast) => {
         const d = parseIso(item.date);
         const day = d ? `${String(d.d).padStart(2, '0')} ${cal().short[d.m - 1]}` : item.date;
         const kind = item.kind === 'show' ? t('sched.show') : t('sched.event');
-        return `<li><button type="button" class="ms-item" data-date="${esc(item.date)}" data-title="${esc(item.title)}">
+        return `<li><button type="button" class="ms-item${isPast ? ' is-past' : ''}" data-date="${esc(item.date)}" data-title="${esc(item.title)}">
           <span class="ms-date">${esc(day)}</span>
           <span class="ms-title">${esc(item.title)}</span>
           <span class="ms-kind">${esc(kind)}</span>
         </button></li>`;
-      }).join('');
+      };
+      const group = (label, arr, isPast) => (arr.length
+        ? `<li class="ms-group">${esc(label)}</li>${arr.map((item) => rowFor(item, isPast)).join('')}`
+        : '');
+      schedList.innerHTML = group(t('sched.upcoming'), upcoming, false) + group(t('sched.history'), history, true);
     }
   }
 
@@ -8587,13 +8647,19 @@ const SCHED_ICONS = {
   dots: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>'
 };
 
+function schedIsPast(item) {
+  const end = parseIso(item.end) || parseIso(item.date);
+  if (!end) return false;
+  const now = new Date();
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return end.date < todayMidnight;
+}
+
 function scheduleRow(item) {
   const start = parseIso(item.date);
   if (!start) return '';
   const end = parseIso(item.end);
-  const today = new Date();
-  const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const upcoming = (end ? end.date : start.date) >= todayMidnight;
+  const past = schedIsPast(item);
   const kindLabel = item.kind === 'show' ? t('sched.show') : t('sched.event');
   const isNext = !!NEXT_UPCOMING && item.date === NEXT_UPCOMING.date && item.title === NEXT_UPCOMING.title;
   const endLabel = end && end.m !== start.m
@@ -8618,7 +8684,7 @@ function scheduleRow(item) {
     : '';
 
   return `
-    <article class="srow${isNext ? ' is-next' : ''}" data-kind="${esc(item.kind)}" data-month="${item.date.slice(0, 7)}" data-date="${item.date}" data-end="${esc(item.end || item.date)}" data-title="${esc(item.title)}" data-venue="${esc(item.venue || '')}" data-time="${esc(item.time || '')}" data-members="${esc((item.members || []).join('|'))}">
+    <article class="srow${isNext ? ' is-next' : ''}${past ? ' is-past' : ''}" data-kind="${esc(item.kind)}" data-month="${item.date.slice(0, 7)}" data-date="${item.date}" data-end="${esc(item.end || item.date)}" data-title="${esc(item.title)}" data-venue="${esc(item.venue || '')}" data-time="${esc(item.time || '')}" data-members="${esc((item.members || []).join('|'))}">
       <div class="sdate">
         <b${endLabel ? ' class="rng"' : ''}>${String(start.d).padStart(2, '0')}${endLabel}</b>
         <span>${cal().short[start.m - 1]} ${start.y}</span>
@@ -8629,7 +8695,9 @@ function scheduleRow(item) {
           <span class="skind ${item.kind}">${kindLabel}</span>
           ${isNext ? `<span class="snext">${esc(t('sched.next'))}</span>` : ''}
           ${item.exclusive ? `<span class="sexcl">${LANG === 'bm' ? 'Kelab peminat' : 'Fan club'}</span>` : ''}
-          ${upcoming ? `<span class="sstatus upcoming">${LANG === 'bm' ? 'Akan datang' : 'Upcoming'}</span>` : ''}
+          ${past
+            ? `<span class="sstatus past">${esc(t('sched.past'))}</span>`
+            : `<span class="sstatus upcoming">${esc(t('sched.upcoming'))}</span>`}
         </div>
         <h3>${esc(item.title)}</h3>
         <p class="smeta">${SCHED_ICONS.pin}<span>${esc(item.venue || tbaVenue)}</span></p>
@@ -8645,6 +8713,23 @@ function scheduleRow(item) {
         </div>
       </div>
     </article>`;
+}
+
+function renderScheduleRows() {
+  const upcoming = [];
+  const history = [];
+  SCHEDULE.forEach((item) => {
+    if (!parseIso(item.date)) return;
+    (schedIsPast(item) ? history : upcoming).push(item);
+  });
+  upcoming.sort((a, b) => a.date.localeCompare(b.date));
+  history.sort((a, b) => b.date.localeCompare(a.date));
+  const divider = `<div class="sched-divider" id="schedDivider"${history.length ? '' : ' hidden'}>
+      <span class="sd-label">${esc(t('sched.history'))}</span>
+      <span class="sd-rule" aria-hidden="true"></span>
+      <span class="sd-count" id="schedDividerCount">${esc(t('sched.historyCount', { n: history.length }))}</span>
+    </div>`;
+  return [upcoming.map(scheduleRow).join(''), divider, history.map(scheduleRow).join('')].join('');
 }
 
 const schedState = { year: '', month: '', member: 'all', kind: 'all' };
@@ -8680,6 +8765,14 @@ function applySchedFilters() {
   });
   const empty = $('#schedEmpty');
   if (empty) empty.classList.toggle('hide', shown > 0);
+
+  const divider = $('#schedDivider');
+  if (divider) {
+    const visiblePast = $$('.srow.is-past', list).filter((row) => !row.classList.contains('hide')).length;
+    divider.hidden = visiblePast === 0;
+    const dividerCount = $('#schedDividerCount');
+    if (dividerCount) dividerCount.textContent = t('sched.historyCount', { n: visiblePast });
+  }
 
   const note = $('#schedNote');
   if (note) {
@@ -8766,7 +8859,7 @@ function initSchedule() {
   const list = $('#schedList');
   if (!list) return;
 
-  list.innerHTML = SCHEDULE.map(scheduleRow).join('');
+  list.innerHTML = renderScheduleRows();
 
   // The hero's "upcoming events" figure jumps straight to the next date.
   const statUpcoming = $('#statUpcoming');
@@ -9953,7 +10046,7 @@ function applyStatic() {
 function refreshDynamic() {
   const sched = $('#schedList');
   if (sched) {
-    sched.innerHTML = SCHEDULE.map(scheduleRow).join('');
+    sched.innerHTML = renderScheduleRows();
     applySchedLabels();
   }
 
