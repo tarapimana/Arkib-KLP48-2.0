@@ -2606,11 +2606,73 @@ section[id], main[id] { scroll-margin-top: 92px; }
   line-height: 1;
   color: var(--ink);
 }
-.news-order {
+.news-sort { position: relative; }
+.ns-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  font-family: inherit;
   font-size: 7.5px;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #6c7d71;
+  background: transparent;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.ns-btn:hover,
+.ns-btn:focus-visible,
+.news-sort.open .ns-btn {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.ns-chev {
+  width: 5px;
+  height: 5px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-1px);
+  transition: transform 0.2s;
+}
+.news-sort.open .ns-chev { transform: rotate(225deg) translateY(-1px); }
+.ns-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  min-width: 150px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 30px rgba(4, 18, 11, 0.28);
+}
+.ns-menu[hidden] { display: none; }
+.ns-menu [role="option"] {
+  padding: 7px 9px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6c7d71;
+  cursor: pointer;
+  outline: none;
+}
+.ns-menu [role="option"]:hover,
+.ns-menu [role="option"]:focus-visible {
+  background: rgba(211, 243, 107, 0.35);
+  color: var(--ink);
+}
+.ns-menu [aria-selected="true"] { color: var(--ink); }
+.ns-menu [aria-selected="true"]::after {
+  content: "\2713";
+  float: right;
+  font-size: 9px;
+  color: var(--ink);
 }
 
 /* ---------- Birthdays ---------- */
@@ -5122,7 +5184,21 @@ html[data-theme="light"] .sb-control select { color-scheme: light; }
   color: var(--text);
 }
 
-.news-order { color: var(--text-faint); }
+.ns-btn { color: var(--text-faint); border-radius: 999px; }
+.ns-btn:hover,
+.ns-btn:focus-visible,
+.news-sort.open .ns-btn { color: var(--text); border-color: var(--line); background: rgba(255, 255, 255, 0.05); }
+.ns-menu {
+  background: var(--paper-2);
+  border-radius: 10px;
+  border-color: var(--line);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
+}
+.ns-menu [role="option"] { color: var(--text-dim); border-radius: 6px; }
+.ns-menu [role="option"]:hover,
+.ns-menu [role="option"]:focus-visible { background: rgba(211, 243, 107, 0.14); color: var(--text); }
+.ns-menu [aria-selected="true"] { color: var(--lime-ink); }
+.ns-menu [aria-selected="true"]::after { color: var(--lime-ink); }
 
 .news-row { border-bottom: 1px solid var(--line-soft); }
 
@@ -6340,7 +6416,17 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
         <div class="news-wrap reveal">
           <div class="news-head">
             <h3>The wire</h3>
-            <span class="news-order">Newest first</span>
+            <div class="news-sort" id="newsSort">
+              <button class="ns-btn" id="newsSortBtn" type="button" aria-haspopup="listbox"
+                aria-expanded="false" aria-label="Sort news">
+                <span class="ns-label" id="newsSortLabel">Newest first</span>
+                <span class="ns-chev" aria-hidden="true"></span>
+              </button>
+              <ul class="ns-menu" id="newsSortMenu" role="listbox" aria-label="Sort news" hidden>
+                <li role="option" data-order="new" aria-selected="true" tabindex="-1">Newest first</li>
+                <li role="option" data-order="old" aria-selected="false" tabindex="-1">Oldest first</li>
+              </ul>
+            </div>
           </div>
           <div class="news-filter">
             <div class="nf-tabs" id="newsTabs" role="group" aria-label="Filter news by category">
@@ -6884,6 +6970,8 @@ const L10N = {
     'news.source': 'Source: klp48.my',
     'news.wire': 'The wire',
     'news.newest': 'Newest first',
+    'news.oldest': 'Oldest first',
+    'news.sort': 'Sort news',
     'news.more': 'Show {n} more',
     'news.all': 'All',
     'news.filter': 'Filter news by category',
@@ -7084,6 +7172,8 @@ const L10N = {
     'news.source': 'Sumber: klp48.my',
     'news.wire': 'Kawat berita',
     'news.newest': 'Terbaharu dahulu',
+    'news.oldest': 'Terdahulu dahulu',
+    'news.sort': 'Susun berita',
     'news.more': 'Papar {n} lagi',
     'news.all': 'Semua',
     'news.filter': 'Tapis berita mengikut kategori',
@@ -8041,6 +8131,7 @@ let currentNews = null;
 let newsLastFocus = null;
 let newsFilter = 'all';
 let newsFrom = '';
+let newsSort = 'new';
 let newsTo = '';
 
 const NEWS_CATS_BM = {
@@ -8149,7 +8240,10 @@ function newsRowMarkup(item, index) {
 function renderNews() {
   const list = $('#newsList');
   if (!list) return;
-  const items = NEWS.filter(newsMatches);
+  const items = NEWS.filter(newsMatches).sort((a, b) => {
+    const diff = newsDate(a).localeCompare(newsDate(b));
+    return newsSort === 'old' ? diff : -diff;
+  });
   const shown = Math.min(Math.max(newsShown, NEWS_STEP), items.length);
   list.innerHTML = items.length
     ? items.slice(0, shown).map(newsRowMarkup).join('')
@@ -8303,8 +8397,103 @@ function closeNews() {
   }
 }
 
+function setNewsSort(order) {
+  newsSort = order === 'old' ? 'old' : 'new';
+  const label = $('#newsSortLabel');
+  if (label) label.textContent = t(newsSort === 'old' ? 'news.oldest' : 'news.newest');
+  $$('#newsSortMenu [data-order]').forEach((option) => {
+    option.setAttribute('aria-selected', String(option.dataset.order === newsSort));
+  });
+  newsShown = NEWS_STEP;
+  renderNews();
+}
+
+function initNewsSort() {
+  const root = $('#newsSort');
+  const button = $('#newsSortBtn');
+  const menu = $('#newsSortMenu');
+  if (!root || !button || !menu) return;
+
+  const close = () => {
+    menu.hidden = true;
+    root.classList.remove('open');
+    button.setAttribute('aria-expanded', 'false');
+  };
+  const open = () => {
+    menu.hidden = false;
+    root.classList.add('open');
+    button.setAttribute('aria-expanded', 'true');
+    const active = menu.querySelector('[aria-selected="true"]') || menu.querySelector('[role="option"]');
+    active?.focus({ preventScroll: true });
+  };
+
+  button.addEventListener('click', () => {
+    if (root.classList.contains('open')) close();
+    else open();
+  });
+  button.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      open();
+    }
+  });
+
+  menu.addEventListener('click', (event) => {
+    const option = event.target.closest('[role="option"]');
+    if (!option) return;
+    setNewsSort(option.dataset.order);
+    close();
+    button.focus({ preventScroll: true });
+  });
+
+  menu.addEventListener('keydown', (event) => {
+    const options = $$('[role="option"]', menu);
+    const current = options.indexOf(document.activeElement);
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      const next = options[(current + step + options.length) % options.length];
+      next?.focus();
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      const option = document.activeElement;
+      if (option?.dataset.order) {
+        setNewsSort(option.dataset.order);
+        close();
+        button.focus({ preventScroll: true });
+      }
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      close();
+      button.focus({ preventScroll: true });
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!root.classList.contains('open')) return;
+    if (!root.contains(event.target)) close();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && root.classList.contains('open')) close();
+  });
+}
+
+function applyNewsSortLabels() {
+  const label = $('#newsSortLabel');
+  if (label) label.textContent = t(newsSort === 'old' ? 'news.oldest' : 'news.newest');
+  $$('#newsSortMenu [role="option"]').forEach((option) => {
+    option.textContent = t(option.dataset.order === 'old' ? 'news.oldest' : 'news.newest');
+    option.setAttribute('aria-selected', String(option.dataset.order === newsSort));
+  });
+  ['#newsSortBtn', '#newsSortMenu'].forEach((sel) => {
+    const el = $(sel);
+    if (el) el.setAttribute('aria-label', t('news.sort'));
+  });
+}
+
 function initNews() {
   applyNewsFilterLabels();
+  initNewsSort();
   const more = $('#newsMore');
   if (more) {
     more.addEventListener('click', () => {
@@ -9626,8 +9815,7 @@ function applyStatic() {
   }
   const wireTitle = $('#wire .news-head h3');
   if (wireTitle) wireTitle.textContent = t('news.wire');
-  const newsOrder = $('#wire .news-order');
-  if (newsOrder) newsOrder.textContent = t('news.newest');
+  applyNewsSortLabels();
   applyNewsFilterLabels();
 
   /* Birthdays */
