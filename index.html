@@ -6173,6 +6173,7 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
         <button class="filter on" data-filter="all" aria-pressed="true">All <span class="count">26</span></button>
         <button class="filter" data-filter="gen1" aria-pressed="false">Gen 1 <span class="count">13</span></button>
         <button class="filter" data-filter="gen2" aria-pressed="false">Gen 2 <span class="count">13</span></button>
+        <button class="filter" data-filter="active" aria-pressed="false">Active <span class="count">20</span></button>
         <button class="filter" data-filter="graduated" aria-pressed="false">Graduated <span class="count">05</span></button>
         <button class="filter" data-filter="resigned" aria-pressed="false">Resigned <span class="count">01</span></button>
         <button class="filter" data-filter="hiatus" aria-pressed="false">Hiatus <span class="count">00</span></button>
@@ -6734,6 +6735,7 @@ const L10N = {
     'roster.all': 'All',
     'roster.gen1': 'Gen 1',
     'roster.gen2': 'Gen 2',
+    'roster.active': 'Active',
     'roster.grad': 'Graduated',
     'roster.resigned': 'Resigned',
     'roster.hiatus': 'Hiatus',
@@ -6928,6 +6930,7 @@ const L10N = {
     'roster.all': 'Semua',
     'roster.gen1': 'Gen 1',
     'roster.gen2': 'Gen 2',
+    'roster.active': 'Aktif',
     'roster.grad': 'Bergraduasi',
     'roster.resigned': 'Meletak Jawatan',
     'roster.hiatus': 'Hiatus',
@@ -7292,6 +7295,7 @@ const ROSTER_FILTERS = {
   all: () => true,
   gen1: (m) => m.gen === '1',
   gen2: (m) => m.gen === '2',
+  active: (m) => m.cat === 'active',
   graduated: (m) => m.cat === 'graduated',
   resigned: (m) => m.cat === 'resigned',
   hiatus: (m) => m.cat === 'hiatus'
@@ -7330,6 +7334,7 @@ function initRoster() {
     all: members.length,
     gen1: members.filter((m) => m.gen === '1').length,
     gen2: members.filter((m) => m.gen === '2').length,
+    active: members.filter((m) => m.cat === 'active').length,
     graduated: members.filter((m) => m.cat === 'graduated').length,
     resigned: members.filter((m) => m.cat === 'resigned').length,
     hiatus: members.filter((m) => m.cat === 'hiatus').length
@@ -9361,7 +9366,7 @@ function applyStatic() {
 
   /* Roster */
   $$('#roster .filters .filter').forEach((button, index) => {
-    setFilterLabel(button, t(['roster.all', 'roster.gen1', 'roster.gen2', 'roster.grad', 'roster.resigned', 'roster.hiatus'][index]));
+    setFilterLabel(button, t(['roster.all', 'roster.gen1', 'roster.gen2', 'roster.active', 'roster.grad', 'roster.resigned', 'roster.hiatus'][index]));
   });
   const filterNote = $('#roster .filter-note');
   if (filterNote) {
