@@ -1746,20 +1746,20 @@ section[id], main[id] { scroll-margin-top: 92px; }
   flex-wrap: wrap;
   gap: 10px;
   padding-top: 18px;
-  font-size: 8px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.01em;
   color: #6b7c70;
 }
 
 .disclaimer {
-  margin-top: 16px;
-  font-size: 8px;
-  line-height: 1.7;
-  letter-spacing: 0.02em;
+  margin-top: 14px;
+  padding-left: 13px;
+  border-left: 2px solid var(--lime-ink);
+  font-size: 10.5px;
+  line-height: 1.75;
+  letter-spacing: 0.01em;
   color: #75857a;
-  max-width: 80ch;
-  text-transform: none;
+  max-width: 58ch;
 }
 
 /* ---------- Member modal ---------- */
@@ -6933,15 +6933,12 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
     </div>
 
     <div class="foot-bottom">
-      <span>&copy; <span id="year">2026</span> Arkib KLP48 &middot; Fan-made &middot; Not official</span>
+      <span>&copy; <span id="year">2026</span> Arkib KLP48. Built by fans, for fans.</span>
       <span>Designed &amp; built by Qoder</span>
     </div>
     <p class="disclaimer">
-      This is an independent, non-commercial fan project. It is not affiliated with KLP48,
-      48Group, or their management. Portraits belong to KLP48 and their respective
-      photographers; release artwork belongs to the rights holders. Member information is
-      compiled from public sources and may lag behind official announcements. If something
-      needs correcting or removing, just say the word.
+      We are not affiliated with KLP48, and all database content remains the property of
+      KLP48 and 48 Entertainment Sdn Bhd.
     </p>
   </div>
 </footer>
@@ -7227,9 +7224,9 @@ const L10N = {
     'footer.index': 'Index',
     'footer.elsewhere': 'Elsewhere',
     'footer.officialNews': 'Official news',
-    'footer.made': 'Fan-made \u00B7 Not official',
+    'footer.copy': 'Built by fans, for fans.',
     'footer.built': 'Designed & built by Qoder',
-    'footer.disclaimer': 'This is an independent, non-commercial fan project. It is not affiliated with KLP48, 48Group, or their management. Portraits belong to KLP48 and their respective photographers; release artwork belongs to the rights holders. Member information is compiled from public sources and may lag behind official announcements. If something needs correcting or removing, just say the word.',
+    'footer.disclaimer': 'We are not affiliated with KLP48, and all database content remains the property of KLP48 and 48 Entertainment Sdn Bhd.',
     'modal.file': 'FILE',
     'modal.prev': 'Previous',
     'modal.next': 'Next',
@@ -7430,9 +7427,9 @@ const L10N = {
     'footer.index': 'Indeks',
     'footer.elsewhere': 'Di tempat lain',
     'footer.officialNews': 'Berita rasmi',
-    'footer.made': 'Dibuat peminat \u00B7 Bukan rasmi',
+    'footer.copy': 'Dibina oleh peminat, untuk peminat.',
     'footer.built': 'Direka & dibina oleh Qoder',
-    'footer.disclaimer': 'Ini projek peminat bebas dan bukan komersial. Ia tidak bergabung dengan KLP48, 48Group atau pengurusan mereka. Potret milik KLP48 dan jurugambar masing-masing; karya seni rilisan milik pemegang hak. Maklumat anggota dikumpul daripada sumber awam dan mungkin ketinggalan daripada pengumuman rasmi. Jika ada yang perlu dibetulkan atau dibuang, beritahu sahaja.',
+    'footer.disclaimer': 'Kami tidak bergabung dengan KLP48, dan semua kandungan pangkalan data kekal milik KLP48 dan 48 Entertainment Sdn Bhd.',
     'modal.file': 'FAIL',
     'modal.prev': 'Sebelumnya',
     'modal.next': 'Seterusnya',
@@ -10232,7 +10229,7 @@ function applyStatic() {
   const ext = $$('.foot-col:last-child .foot-links a');
   if (ext[1]) ext[1].innerHTML = `${t('footer.officialNews')} &nearr;`;
   const bottom = $$('.foot-bottom > span');
-  if (bottom[0]) bottom[0].innerHTML = `&copy; <span id="year">${new Date().getFullYear()}</span> Arkib KLP48 \u00B7 ${t('footer.made')}`;
+  if (bottom[0]) bottom[0].innerHTML = `&copy; <span id="year">${new Date().getFullYear()}</span> Arkib KLP48. ${t('footer.copy')}`;
   if (bottom[1]) bottom[1].textContent = t('footer.built');
   const disclaimer = $('.disclaimer');
   if (disclaimer) disclaimer.textContent = t('footer.disclaimer');
