@@ -4871,8 +4871,29 @@ html[data-theme="dark"] .footer { background: rgba(4, 18, 11, 0.8); }
 
 .site-bg video,
 .site-scrim { transition: opacity 0.4s ease; }
-body.media-off .site-bg video,
-body.media-off .site-bg .site-scrim { opacity: 0; }
+
+/* Hide the page content, leaving the footage full-frame */
+.nav,
+main,
+.footer,
+.to-top { transition: opacity 0.35s ease; }
+
+body.content-off > .nav,
+body.content-off > main,
+body.content-off > .footer,
+body.content-off > .to-top {
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.content-off { overflow: hidden; }
+
+body.content-off .site-bg video {
+  filter: none;
+  transform: scale(1.02);
+}
+
+body.content-off .site-scrim { opacity: 0; }
 
 .hero-inner { position: relative; z-index: 2; }
 
@@ -7309,6 +7330,7 @@ const L10N = {
     'dock.label': 'Display options',
     'dock.sound': 'Enable sound',
     'dock.hide': 'Hide content',
+    'dock.show': 'Show content',
     'top.label': 'Back to top',
     'schedule.kicker': 'Schedule',
     'schedule.h2': 'Forty dates.<br><em>Two months.</em>',
@@ -7521,6 +7543,7 @@ const L10N = {
     'dock.label': 'Pilihan paparan',
     'dock.sound': 'Hidupkan bunyi',
     'dock.hide': 'Sembunyikan kandungan',
+    'dock.show': 'Paparkan kandungan',
     'top.label': 'Kembali ke atas',
     'schedule.kicker': 'Jadual',
     'schedule.h2': 'Empat puluh tarikh.<br><em>Dua bulan.</em>',
@@ -7877,7 +7900,6 @@ function initHeroVideo() {
     return;
   }
   const play = () => {
-    if (document.body.classList.contains('media-off')) return;
     const attempt = video.play();
     if (attempt && attempt.catch) attempt.catch(() => {});
   };
@@ -7919,10 +7941,8 @@ function initMediaDock() {
     video.muted = !soundOn;
     if (soundOn) {
       video.volume = 0.6;
-      if (!document.body.classList.contains('media-off')) {
-        const attempt = video.play();
-        if (attempt && attempt.catch) attempt.catch(() => {});
-      }
+      const attempt = video.play();
+      if (attempt && attempt.catch) attempt.catch(() => {});
     }
   };
   soundToggle.addEventListener('click', () => {
@@ -7930,29 +7950,29 @@ function initMediaDock() {
     applySound();
   });
 
-  let mediaOff = false;
+  let contentOff = false;
   try {
-    mediaOff = localStorage.getItem('arkib.hero.media') === '1';
+    contentOff = localStorage.getItem('arkib.hero.content') === '1';
   } catch (err) {}
-  const applyMedia = () => {
-    hideToggle.setAttribute('aria-checked', mediaOff ? 'true' : 'false');
-    document.body.classList.toggle('media-off', mediaOff);
+  const hideLabel = $('#hideLabel');
+  const applyContent = () => {
+    hideToggle.setAttribute('aria-checked', contentOff ? 'true' : 'false');
+    if (hideLabel) hideLabel.textContent = t(contentOff ? 'dock.show' : 'dock.hide');
+    document.body.classList.toggle('content-off', contentOff);
     if (!video) return;
-    if (mediaOff) {
-      video.pause();
-    } else if (!reduceMotion()) {
+    if (!reduceMotion()) {
       const attempt = video.play();
       if (attempt && attempt.catch) attempt.catch(() => {});
     }
   };
   hideToggle.addEventListener('click', () => {
-    mediaOff = !mediaOff;
+    contentOff = !contentOff;
     try {
-      localStorage.setItem('arkib.hero.media', mediaOff ? '1' : '0');
+      localStorage.setItem('arkib.hero.content', contentOff ? '1' : '0');
     } catch (err) {}
-    applyMedia();
+    applyContent();
   });
-  applyMedia();
+  applyContent();
 }
 
 function initToTop() {
@@ -10402,7 +10422,9 @@ function applyStatic() {
   const dockSound = $('#soundLabel');
   if (dockSound) dockSound.textContent = t('dock.sound');
   const dockHide = $('#hideLabel');
-  if (dockHide) dockHide.textContent = t('dock.hide');
+  if (dockHide) {
+    dockHide.textContent = t(document.body.classList.contains('content-off') ? 'dock.show' : 'dock.hide');
+  }
   const eyebrow = $('.hero-eyebrow');
   if (eyebrow) {
     const clock = $('#klClock');
