@@ -6840,6 +6840,103 @@ a.sdate:focus-visible { outline: 2px solid var(--lime-ink); outline-offset: 4px;
 .ms-page-btn:disabled { opacity: 0.32; cursor: default; }
 .ms-page-num { font-size: 8.5px; font-weight: 700; letter-spacing: 0.14em; color: var(--text-faint); }
 
+/* ---------- Member file: phone sheet ---------- */
+@media (max-width: 720px) {
+  .modal { padding: 0; }
+
+  .modal-card {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    display: block;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Shorter portrait band that fades into the file */
+  .modal-photo {
+    height: 34vh;
+    min-height: 280px;
+    max-height: 320px;
+  }
+  .modal-photo { border-bottom: 1px solid var(--line-soft); }
+  .modal-photo img { object-position: 50% 35%; }
+
+  .modal-file {
+    top: calc(12px + env(safe-area-inset-top));
+    left: 14px;
+    z-index: 4;
+  }
+
+  .modal-close {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top));
+    right: 12px;
+    width: 40px;
+    height: 40px;
+    box-shadow: 0 8px 22px rgba(3, 12, 8, 0.32);
+  }
+  .modal-close:focus-visible {
+    outline: 2px solid #08180f;
+    outline-offset: 0;
+  }
+
+  .modal-info { padding: 16px 18px 22px; }
+  .modal-status { gap: 5px; margin-bottom: 8px; }
+  .modal-info h3 { font-size: clamp(2.05rem, 9.4vw, 2.5rem); line-height: 1; }
+  .modal-full { margin: 5px 0 14px; font-size: 11.5px; }
+  .modal-quote {
+    margin: 0 0 16px;
+    padding: 2px 0 2px 12px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  /* Facts read as a compact key / value sheet instead of cramped columns */
+  .modal-facts {
+    display: block;
+    margin: 0 0 16px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .modal-fact {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 9px 0;
+  }
+  .modal-fact:nth-child(odd) { padding-right: 0; }
+  .modal-fact:nth-child(even) { padding-left: 0; border-left: 0; }
+  .modal-fact dt { margin: 0; }
+  .modal-fact dd { text-align: right; font-size: 12.5px; }
+
+  .modal-sched { margin: 0 0 16px; padding-top: 14px; }
+  .ms-head { font-size: 8.5px; }
+  .ms-group { padding: 0 2px; }
+  .ms-item { grid-template-columns: 54px minmax(0, 1fr) auto; gap: 10px; padding: 9px 2px; }
+  .ms-title { font-size: 11.5px; }
+
+  .modal-socials { margin-top: 2px; }
+  .modal-note { margin-top: 10px; }
+
+  .modal-nav {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(4, 18, 11, 0.97);
+    border-top: 1px solid var(--line-soft);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  html[data-theme="light"] .modal-nav { background: rgba(246, 242, 228, 0.97); }
+}
+
 </style>
 </head>
 <body data-page="sorter">
@@ -7744,10 +7841,10 @@ function nextBirthday(member, now = new Date()) {
 
 const ordinal = (n) => {
   if (LANG === 'bm') return String(n);
-  if (n === '1') return '1ST';
-  if (n === '2') return '2ND';
-  if (n === '3') return '3RD';
-  return `${n}TH`;
+  if (n === '1') return '1st';
+  if (n === '2') return '2nd';
+  if (n === '3') return '3rd';
+  return `${n}th`;
 };
 
 /* ---------- Clock ---------- */
