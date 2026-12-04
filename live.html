@@ -6795,19 +6795,6 @@ html[data-theme="light"] #videoMore span { color: var(--ink); }
 a.sdate { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 a.sdate:hover b, a.sdate:focus-visible b { color: var(--lime-ink); }
 a.sdate:focus-visible { outline: 2px solid var(--lime-ink); outline-offset: 4px; border-radius: 6px; }
-.ssrc {
-  margin-left: 8px;
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--lime-ink);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  white-space: nowrap;
-}
-.ssrc:hover, .ssrc:focus-visible { border-color: currentColor; }
-
 </style>
 </head>
 <body data-page="live">
@@ -9045,9 +9032,7 @@ function scheduleRow(item) {
         </div>
         <h3>${esc(item.title)}</h3>
         <p class="smeta">${SCHED_ICONS.pin}<span>${esc(item.venue || tbaVenue)}</span></p>
-        ${item.time || link
-          ? `<p class="smeta">${item.time ? `${SCHED_ICONS.clock}<span>${esc(item.time.replace(/\s+-\s+/, ' \u2013 '))}</span>` : ''}${link ? `<a class="ssrc" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(t('sched.source'))} <span aria-hidden="true">\u2197</span></a>` : ''}</p>`
-          : ''}
+        ${item.time ? `<p class="smeta">${SCHED_ICONS.clock}<span>${esc(item.time.replace(/\s+-\s+/, ' \u2013 '))}</span></p>` : ''}
         ${lineup}
         <div class="smenu">
           <button type="button" class="smore" aria-haspopup="true" aria-expanded="false"
