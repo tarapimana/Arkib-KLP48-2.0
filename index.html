@@ -8648,8 +8648,7 @@ function renderMember(member) {
   $('#mFacts').innerHTML = `
     <div class="modal-fact"><dt>${t('modal.bday')}</dt><dd>${esc(member.bday)}${member.year ? ` \u00B7 ${esc(member.year)}` : ''}</dd></div>
     <div class="modal-fact"><dt>${t('modal.age')}</dt><dd>${age === null ? '\u2014' : age}</dd></div>
-    <div class="modal-fact"><dt>${t('modal.birthplace')}</dt><dd>${esc(member.birthplace || t('modal.notOnFile'))}</dd></div>
-    <div class="modal-fact"><dt>${t('modal.generation')}</dt><dd>${t('modal.genMeta', { ord: ordinal(member.gen), cat: catLabel(member.cat) })}</dd></div>`;
+    <div class="modal-fact"><dt>${t('modal.birthplace')}</dt><dd>${esc(member.birthplace || t('modal.notOnFile'))}</dd></div>`;
 
   $('#mSocials').innerHTML =
     socialLink('ig', member.ig) + socialLink('x', member.x) + socialLink('tiktok', member.tt) ||
