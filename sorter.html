@@ -4860,13 +4860,21 @@ html[data-theme="dark"] body { background: transparent; }
     radial-gradient(900px 620px at 82% 12%, rgba(211, 243, 107, 0.05), transparent 70%);
 }
 
-html[data-theme="light"] .site-bg { display: none; }
+/* Light mode keeps the footage: the hero band reveals it, content sits on cream */
+html[data-theme="light"] .site-bg { display: block; }
 
 html[data-theme="light"] .hero {
-  background:
-    radial-gradient(900px 640px at 82% 10%, rgba(211, 243, 107, 0.1), transparent 68%),
-    radial-gradient(760px 560px at 6% 94%, rgba(28, 86, 58, 0.3), transparent 72%),
-    #06150e;
+  background: linear-gradient(180deg, rgba(6, 21, 14, 0.2) 0%, rgba(6, 21, 14, 0.44) 100%);
+}
+
+html[data-theme="light"] .play-hero {
+  background: linear-gradient(180deg, rgba(6, 21, 14, 0.2) 0%, rgba(6, 21, 14, 0.44) 100%);
+  --text: #f3f1e3;
+  --text-dim: rgba(243, 241, 227, 0.64);
+  --text-faint: rgba(243, 241, 227, 0.4);
+  --line: rgba(211, 243, 107, 0.18);
+  --line-soft: rgba(243, 241, 227, 0.09);
+  --lime-ink: var(--lime);
 }
 
 html[data-theme="dark"] main { background: rgba(6, 21, 14, 0.4); }
@@ -6432,12 +6440,17 @@ html[data-theme="light"] {
   --lime-ink: #4f6d05;
 }
 
+html[data-theme="light"] { background: #f4efe0; }
+
 html[data-theme="light"] body {
-  background:
-    radial-gradient(900px 600px at 84% -8%, rgba(211, 243, 107, 0.3), transparent 62%),
-    radial-gradient(760px 560px at 2% 8%, rgba(62, 107, 80, 0.1), transparent 66%),
-    #f4efe0;
+  background: transparent;
   color: var(--text);
+}
+
+/* Opaque cream behind everything below the hero, so the footage stays in the hero band */
+html[data-theme="light"] .sec,
+html[data-theme="light"] .play-index {
+  background: #f4efe0;
 }
 
 html[data-theme="light"] .grain { opacity: 0.07; }
@@ -6743,6 +6756,8 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
   color: var(--lime);
 }
 html[data-theme="light"] .pcard { background: rgba(255, 255, 255, 0.72); }
+html[data-theme="light"] .pcard-num,
+html[data-theme="light"] .pcard-go { color: var(--lime-ink); }
 @media (max-width: 900px) {
   .pgrid { grid-template-columns: 1fr; }
   .pcard { min-height: 0; padding: 22px 20px; }
