@@ -2400,6 +2400,52 @@ section[id], main[id] { scroll-margin-top: 92px; }
   padding: 0;
   border: 0;
 }
+.vmonth {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.vmonth-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #64766a;
+}
+.vmonth-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.vmonth select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 132px;
+  padding: 9px 32px 9px 14px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: inherit;
+  font: inherit;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.vmonth select:hover { background: var(--paper-3); }
+.vmonth select:focus-visible { outline: 2px dashed var(--moss); outline-offset: 2px; }
+.vmonth-chev {
+  position: absolute;
+  right: 14px;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-1px);
+  pointer-events: none;
+  opacity: 0.6;
+}
 .sched-note {
   font-size: 7.5px;
   letter-spacing: 0.16em;
@@ -5421,6 +5467,25 @@ section[id], main[id] { scroll-margin-top: 88px; }
 .filter .count { opacity: 0.55; }
 .filter-note { color: var(--text-faint); }
 
+.vmonth-label { color: var(--text-faint); }
+.vmonth select {
+  border-color: var(--line-soft);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-dim);
+  color-scheme: dark;
+}
+.vmonth select:hover {
+  background: rgba(211, 243, 107, 0.08);
+  border-color: var(--line);
+  color: var(--text);
+}
+html[data-theme="light"] .vmonth select {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(16, 36, 26, 0.14);
+  color: #40544a;
+  color-scheme: light;
+}
+
 /* ---------- Roster ---------- */
 .roster-grid { gap: 14px; }
 
@@ -5624,6 +5689,7 @@ section[id], main[id] { scroll-margin-top: 88px; }
   .sched-bar { gap: 12px 14px; }
   .sb-members .sb-control { width: 180px; }
   .sched-note { display: none; }
+  .vmonth { margin-right: auto; }
 }
 
 @media (max-width: 620px) {
@@ -7371,6 +7437,8 @@ const L10N = {
     'video.copy': 'From fresh drops to day-one archives: YouTube, Shorts, past streams, and TikToks \u2014 all the stage highlights and unscripted chaos the news page missed.',
     'video.note': 'Full archive \u00B7 newest first \u00B7 links go to the source',
     'video.latestNote': 'Showing the newest 15 \u2014 the rest live in the full archive',
+    'video.month': 'Month',
+    'video.allMonths': 'All months',
     'video.allVideos': 'All videos',
     'video.more': 'Load more',
     'videosPage.kicker': 'Videos \u00B7 Full archive',
@@ -7602,6 +7670,8 @@ const L10N = {
     'video.copy': 'Dari pelancaran terbaharu hingga arkib hari pertama: YouTube, Shorts, siaran lepas dan TikTok \u2014 semua detik pentas dan kekecohan tanpa skrip yang terlepas dari halaman berita.',
     'video.note': 'Arkib penuh \u00B7 terbaru dahulu \u00B7 pautan ke sumber',
     'video.latestNote': 'Menunjukkan 15 terkini \u2014 selebihnya dalam arkib penuh',
+    'video.month': 'Bulan',
+    'video.allMonths': 'Semua bulan',
     'video.allVideos': 'Semua video',
     'video.more': 'Muat lagi',
     'videosPage.kicker': 'Video \u00B7 Arkib penuh',
@@ -9515,16 +9585,54 @@ function videoCard(video, index) {
     </a>`;
 }
 
-const videoState = { filter: 'all', shown: 0 };
+const videoState = { filter: 'all', month: 'all', shown: 0 };
 
 function videoPageSize() {
   return document.body.dataset.page === 'videos' ? 24 : 15;
 }
 
+function videoMonths() {
+  const counts = new Map();
+  VIDEOS.forEach((video) => {
+    const key = (video.date || '').slice(0, 7);
+    if (!key || key.length !== 7) return;
+    counts.set(key, (counts.get(key) || 0) + 1);
+  });
+  return [...counts.entries()]
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([value, count]) => ({ value, count }));
+}
+
+function videoMonthLabel(value) {
+  const parts = value.split('-');
+  const date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, 1));
+  return new Intl.DateTimeFormat(LANG === 'bm' ? 'ms' : 'en', {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC'
+  }).format(date);
+}
+
+function renderVideoMonths() {
+  const select = $('#videoMonth');
+  if (!select) return;
+  const current = videoState.month;
+  const months = videoMonths();
+  select.innerHTML = [
+    `<option value="all">${t('video.allMonths')}</option>`,
+    ...months.map((month) => `<option value="${month.value}">${videoMonthLabel(month.value)} \u00B7 ${String(month.count).padStart(2, '0')}</option>`)
+  ].join('');
+  select.value = months.some((month) => month.value === current) ? current : 'all';
+  select.setAttribute('aria-label', t('video.month'));
+  videoState.month = select.value;
+}
+
 function videoFilterList() {
-  return videoState.filter === 'all'
-    ? VIDEOS
-    : VIDEOS.filter((video) => video.platform === videoState.filter);
+  return VIDEOS.filter((video) => {
+    if (videoState.filter !== 'all' && video.platform !== videoState.filter) return false;
+    if (videoState.month !== 'all' && !(video.date || '').startsWith(videoState.month)) return false;
+    return true;
+  });
 }
 
 function renderVideoGrid() {
@@ -9548,7 +9656,9 @@ function initVideos() {
   if (!grid) return;
 
   videoState.filter = 'all';
+  videoState.month = 'all';
   videoState.shown = 0;
+  renderVideoMonths();
   renderVideoGrid();
 
   const counts = {
@@ -9574,6 +9684,12 @@ function initVideos() {
       videoState.shown = 0;
       renderVideoGrid();
     });
+  });
+
+  $('#videoMonth')?.addEventListener('change', (event) => {
+    videoState.month = event.target.value || 'all';
+    videoState.shown = 0;
+    renderVideoGrid();
   });
 
   $('#videoMore')?.addEventListener('click', () => {
@@ -10629,6 +10745,9 @@ function applyStatic() {
   });
   const videoNote = $('#videos .sched-tools .sched-note');
   if (videoNote) videoNote.textContent = t('video.note');
+  const videoMonthLabel = $('#vMonthLabel');
+  if (videoMonthLabel) videoMonthLabel.textContent = t('video.month');
+  renderVideoMonths();
   const videoHomeNote = $('#videoHomeNote');
   if (videoHomeNote) videoHomeNote.textContent = t('video.latestNote');
   const videoAll = $('#videoAllLink');
