@@ -6938,13 +6938,13 @@ html[data-theme="light"] #videoMore span { color: var(--ink); }
         </div>
       </div>
       <div class="foot-col">
-        <h4>Elsewhere</h4>
+        <h4>KLP48 Official Directory</h4>
         <div class="foot-links">
-          <a href="https://klp48.my" target="_blank" rel="noopener noreferrer">klp48.my &nearr;</a>
-          <a href="https://klp48.my/news" target="_blank" rel="noopener noreferrer">Official news &nearr;</a>
-          <a href="https://www.youtube.com/@KLP48/videos" target="_blank" rel="noopener noreferrer">YouTube &nearr;</a>
-          <a href="https://www.instagram.com/klp48_official/" target="_blank" rel="noopener noreferrer">Instagram &nearr;</a>
-          <a href="https://www.tiktok.com/@klp48_official" target="_blank" rel="noopener noreferrer">TikTok &nearr;</a>
+          <a href="https://www.instagram.com/klp48_official" target="_blank" rel="noopener noreferrer">Instagram &nearr;</a>
+          <a href="https://klp48.my" target="_blank" rel="noopener noreferrer">Official Site &nearr;</a>
+          <a href="https://www.tiktok.com/@klp48_official?lang=en" target="_blank" rel="noopener noreferrer">TikTok &nearr;</a>
+          <a href="https://x.com/KLP48official" target="_blank" rel="noopener noreferrer">X &nearr;</a>
+          <a href="https://www.youtube.com/@KLP48" target="_blank" rel="noopener noreferrer">YouTube &nearr;</a>
         </div>
       </div>
     </div>
@@ -7270,8 +7270,6 @@ const L10N = {
     'footer.archive': 'The archive',
     'footer.archiveCopy': 'A fan-made tribute to KLP48 \u2014 Malaysia\u2019s 48Group sister group. Member files, the schedule, discography, birthdays, and the small rituals that make the fandom feel like a room you can step into.',
     'footer.index': 'Index',
-    'footer.elsewhere': 'Elsewhere',
-    'footer.officialNews': 'Official news',
     'footer.copy': 'Built by fans, for fans.',
     'footer.built': 'Designed & built by Qoder',
     'footer.disclaimer': 'We are not affiliated with KLP48, and all database content remains the property of KLP48 and 48 Entertainment Sdn Bhd.',
@@ -7503,8 +7501,6 @@ const L10N = {
     'footer.archive': 'Arkib',
     'footer.archiveCopy': 'Tribute buatan peminat untuk KLP48 \u2014 kumpulan adik-beradik 48Group Malaysia. Fail anggota, jadual, diskografi, hari jadi dan ritual kecil yang menjadikan fandom ini seperti bilik yang boleh anda masuki.',
     'footer.index': 'Indeks',
-    'footer.elsewhere': 'Di tempat lain',
-    'footer.officialNews': 'Berita rasmi',
     'footer.copy': 'Dibina oleh peminat, untuk peminat.',
     'footer.built': 'Direka & dibina oleh Qoder',
     'footer.disclaimer': 'Kami tidak bergabung dengan KLP48, dan semua kandungan pangkalan data kekal milik KLP48 dan 48 Entertainment Sdn Bhd.',
@@ -10487,7 +10483,7 @@ function applyStatic() {
   const footTag = $('.foot-tag');
   if (footTag) footTag.textContent = t('footer.tag');
   $$('.foot-col h4').forEach((heading, index) => {
-    heading.textContent = t(['footer.archive', 'footer.index', 'footer.elsewhere'][index]);
+    heading.textContent = t(['footer.archive', 'footer.index', 'mm.directory'][index]);
   });
   const footCopy = $('.foot-col p');
   if (footCopy) footCopy.textContent = t('footer.archiveCopy');
@@ -10503,8 +10499,6 @@ function applyStatic() {
     const key = FOOT[id];
     if (key) link.textContent = id === '#live' ? `${t(key)} (BETA)` : t(key);
   });
-  const ext = $$('.foot-col:last-child .foot-links a');
-  if (ext[1]) ext[1].innerHTML = `${t('footer.officialNews')} &nearr;`;
   const bottom = $$('.foot-bottom > span');
   if (bottom[0]) bottom[0].innerHTML = `&copy; <span id="year">${new Date().getFullYear()}</span> Arkib KLP48. ${t('footer.copy')}`;
   if (bottom[1]) bottom[1].textContent = t('footer.built');
