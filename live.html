@@ -6745,6 +6745,29 @@ html[data-theme="light"] .pcard { background: rgba(255, 255, 255, 0.72); }
   .pcard { min-height: 0; padding: 22px 20px; }
 }
 
+/* ---------- Video archive page ---------- */
+.videos-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  margin: clamp(18px, 3vw, 26px) 0 4px;
+}
+.videos-foot .sched-note { margin: 0; }
+.video-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(28px, 4vw, 44px);
+}
+#videoMore { min-width: 200px; justify-content: center; }
+#videoMore span { color: var(--lime); font-size: 0.82em; letter-spacing: 0.04em; }
+html[data-theme="light"] #videoMore span { color: var(--ink); }
+@media (max-width: 620px) {
+  .videos-foot { flex-direction: column; align-items: stretch; }
+  .videos-foot .btn { justify-content: center; }
+}
+
 </style>
 </head>
 <body data-page="live">
@@ -6766,8 +6789,9 @@ html[data-theme="light"] .pcard { background: rgba(255, 255, 255, 0.72); }
     <a class="brand" href="index.html" aria-label="Arkib KLP48 home">
       <b>Arkib</b><i>KLP48</i>
     </a>
-    <nav class="nav-links" aria-label="Games and live">
+    <nav class="nav-links" aria-label="Main sections">
       <a href="games.html" data-nav="games">Games</a>
+      <a href="videos.html" data-nav="videos">Videos</a>
       <a href="live.html" data-nav="live" aria-current="page">Live <em>BETA</em></a>
     </nav>
     <div class="lang-switch" role="group" aria-label="Language / Bahasa">
@@ -6803,6 +6827,8 @@ html[data-theme="light"] .pcard { background: rgba(255, 255, 255, 0.72); }
       <a href="sorter.html">Song Sorter</a>
       <p class="mm-side-head">Live</p>
       <a href="live.html">Live <em>BETA</em></a>
+      <p class="mm-side-head">Videos</p>
+      <a href="videos.html">All videos</a>
       <p class="mm-side-head">KLP48 Official Directory</p>
       <a href="https://www.instagram.com/klp48_official" target="_blank" rel="noopener noreferrer">Instagram &nearr;</a>
       <a href="https://klp48.my" target="_blank" rel="noopener noreferrer">Official Site &nearr;</a>
@@ -7063,6 +7089,7 @@ const L10N = {
     'meta.oshiTitle': 'Oshi Reel \u2014 Arkib KLP48',
     'meta.sorterTitle': 'Song Sorter \u2014 Arkib KLP48',
     'meta.liveTitle': 'Live \u2014 Arkib KLP48',
+    'meta.videosTitle': 'Videos \u2014 Arkib KLP48',
     'play.kicker': 'Play',
     'play.title': 'Pick a <em>game</em>.',
     'play.copy': 'Two unserious toys \u2014 each one has its own page now.',
@@ -7194,6 +7221,12 @@ const L10N = {
     'video.h2': 'The moving<br><em>archive.</em>',
     'video.copy': 'The whole channel, newest to oldest \u2014 every YouTube upload, every Short, the archived live streams, and the TikTok clips. Performances, backstage chaos, and the moments that never made the news page.',
     'video.note': 'Full archive \u00B7 newest first \u00B7 links go to the source',
+    'video.latestNote': 'Showing the newest 15 \u2014 the rest live in the full archive',
+    'video.allVideos': 'All videos',
+    'video.more': 'Load more',
+    'videosPage.kicker': 'Videos \u00B7 Full archive',
+    'videosPage.title': 'Every upload, <em>in order</em>.',
+    'videosPage.copy': 'The whole channel, newest to oldest \u2014 every YouTube upload, every Short, the archived live streams, and the TikTok clips. Twenty-four at a time.',
     'video.watch': 'Watch',
     'video.platform.youtube': 'YouTube',
     'video.platform.shorts': 'Shorts',
@@ -7289,6 +7322,7 @@ const L10N = {
     'meta.oshiTitle': 'Oshi Reel \u2014 Arkib KLP48',
     'meta.sorterTitle': 'Penyusun Lagu \u2014 Arkib KLP48',
     'meta.liveTitle': 'Langsung \u2014 Arkib KLP48',
+    'meta.videosTitle': 'Video \u2014 Arkib KLP48',
     'play.kicker': 'Permainan',
     'play.title': 'Pilih satu <em>permainan</em>.',
     'play.copy': 'Dua permainan tidak serius \u2014 kini masing-masing ada halaman sendiri.',
@@ -7420,6 +7454,12 @@ const L10N = {
     'video.h2': 'Arkib<br><em>bergerak.</em>',
     'video.copy': 'Seluruh saluran, dari yang terbaru ke paling lama \u2014 setiap muat naik YouTube, setiap Short, siaran langsung yang diarkibkan dan klip TikTok.',
     'video.note': 'Arkib penuh \u00B7 terbaru dahulu \u00B7 pautan ke sumber',
+    'video.latestNote': 'Menunjukkan 15 terkini \u2014 selebihnya dalam arkib penuh',
+    'video.allVideos': 'Semua video',
+    'video.more': 'Muat lagi',
+    'videosPage.kicker': 'Video \u00B7 Arkib penuh',
+    'videosPage.title': 'Setiap muat naik, <em>berurutan</em>.',
+    'videosPage.copy': 'Seluruh saluran, dari yang terbaru ke paling lama \u2014 setiap muat naik YouTube, setiap Short, siaran langsung yang diarkibkan dan klip TikTok. Dua puluh empat sekali.',
     'video.watch': 'Tonton',
     'video.platform.youtube': 'YouTube',
     'video.platform.shorts': 'Shorts',
@@ -9292,11 +9332,41 @@ function videoCard(video, index) {
     </a>`;
 }
 
+const videoState = { filter: 'all', shown: 0 };
+
+function videoPageSize() {
+  return document.body.dataset.page === 'videos' ? 24 : 15;
+}
+
+function videoFilterList() {
+  return videoState.filter === 'all'
+    ? VIDEOS
+    : VIDEOS.filter((video) => video.platform === videoState.filter);
+}
+
+function renderVideoGrid() {
+  const grid = $('#videoGrid');
+  if (!grid) return;
+  const list = videoFilterList();
+  const limit = Math.max(videoState.shown, videoPageSize());
+  const shown = list.slice(0, limit);
+  grid.innerHTML = shown.map((video) => videoCard(video, VIDEOS.indexOf(video))).join('');
+
+  const more = $('#videoMore');
+  if (more) {
+    const remain = list.length - shown.length;
+    more.hidden = remain <= 0;
+    if (remain > 0) more.innerHTML = `${t('video.more')} <span aria-hidden="true">+${remain}</span>`;
+  }
+}
+
 function initVideos() {
   const grid = $('#videoGrid');
   if (!grid) return;
 
-  grid.innerHTML = VIDEOS.map(videoCard).join('');
+  videoState.filter = 'all';
+  videoState.shown = 0;
+  renderVideoGrid();
 
   const counts = {
     all: VIDEOS.length,
@@ -9317,11 +9387,15 @@ function initVideos() {
         b.classList.toggle('on', b === button);
         b.setAttribute('aria-pressed', b === button ? 'true' : 'false');
       });
-      const key = button.dataset.vfilter;
-      $$('.vcard', grid).forEach((card) => {
-        card.classList.toggle('hide', key !== 'all' && card.dataset.platform !== key);
-      });
+      videoState.filter = button.dataset.vfilter || 'all';
+      videoState.shown = 0;
+      renderVideoGrid();
     });
+  });
+
+  $('#videoMore')?.addEventListener('click', () => {
+    videoState.shown = Math.max(videoState.shown, videoPageSize()) + videoPageSize();
+    renderVideoGrid();
   });
 
   grid.addEventListener('click', (event) => {
@@ -10141,7 +10215,7 @@ function setSecHead(rootSel, kickerKey, h2Key, copyKey) {
 
 function applyStatic() {
   document.documentElement.lang = LANG === 'bm' ? 'ms' : 'en';
-  const titleKey = { home: 'meta.title', games: 'meta.gamesTitle', oshi: 'meta.oshiTitle', sorter: 'meta.sorterTitle', live: 'meta.liveTitle' }[PAGE] || 'meta.title';
+  const titleKey = { home: 'meta.title', games: 'meta.gamesTitle', oshi: 'meta.oshiTitle', sorter: 'meta.sorterTitle', live: 'meta.liveTitle', videos: 'meta.videosTitle' }[PAGE] || 'meta.title';
   document.title = t(titleKey);
 
   $$('[data-lang]').forEach((button) => {
@@ -10159,8 +10233,9 @@ function applyStatic() {
   }
   const navCta = $('.nav-cta');
   if (navCta) navCta.innerHTML = `${t('nav.official')} &nearr;`;
+  const navKey = { games: 'nav.games', live: 'nav.live', videos: 'nav.videos' };
   $$('.nav-links a').forEach((link) => {
-    const key = link.dataset.nav === 'games' ? 'nav.games' : link.dataset.nav === 'live' ? 'nav.live' : null;
+    const key = navKey[link.dataset.nav];
     if (!key) return;
     link.innerHTML = `${t(key)}${link.dataset.nav === 'live' ? ' <em>BETA</em>' : ''}`;
   });
@@ -10180,7 +10255,7 @@ function applyStatic() {
     const num = link.querySelector('span');
     link.innerHTML = `${num ? `<span>${num.textContent}</span>` : ''}${t(key)}`;
   });
-  const sideKeys = { 'oshi.html': 'nav.oshi', 'sorter.html': 'nav.sorter', 'live.html': 'nav.live' };
+  const sideKeys = { 'oshi.html': 'nav.oshi', 'sorter.html': 'nav.sorter', 'live.html': 'nav.live', 'videos.html': 'video.allVideos' };
   $$('#mobileMenu .mm-side a').forEach((link) => {
     const href = link.getAttribute('href') || '';
     const key = sideKeys[href];
@@ -10192,7 +10267,8 @@ function applyStatic() {
   const sideHeads = $$('#mobileMenu .mm-side-head');
   if (sideHeads[0]) sideHeads[0].textContent = t('nav.games');
   if (sideHeads[1]) sideHeads[1].textContent = t('nav.live');
-  if (sideHeads[2]) sideHeads[2].textContent = t('mm.directory');
+  if (sideHeads[2]) sideHeads[2].textContent = t('nav.videos');
+  if (sideHeads[3]) sideHeads[3].textContent = t('mm.directory');
 
   const gamesLabel = $('#gamesBtn .games-label');
   if (gamesLabel) gamesLabel.textContent = t('nav.games');
@@ -10263,6 +10339,7 @@ function applyStatic() {
       oshi: ['oshiPage.kicker', 'oshiPage.title', 'oshiPage.copy'],
       sorter: ['sorterPage.kicker', 'sorterPage.title', 'sorterPage.copy'],
       live: ['livePage.kicker', 'livePage.title', 'livePage.copy'],
+      videos: ['videosPage.kicker', 'videosPage.title', 'videosPage.copy'],
     }[PAGE];
     if (pageKeys) {
       const playKicker = $('#playKicker');
@@ -10369,6 +10446,10 @@ function applyStatic() {
   });
   const videoNote = $('#videos .sched-tools .sched-note');
   if (videoNote) videoNote.textContent = t('video.note');
+  const videoHomeNote = $('#videoHomeNote');
+  if (videoHomeNote) videoHomeNote.textContent = t('video.latestNote');
+  const videoAll = $('#videoAllLink');
+  if (videoAll) videoAll.innerHTML = `${t('video.allVideos')} <span class="arr" aria-hidden="true">&nearr;</span>`;
 
   /* Oshi reel status */
   if (!spinning) {
@@ -10473,11 +10554,7 @@ function refreshDynamic() {
 
   const videoGrid = $('#videoGrid');
   if (videoGrid) {
-    videoGrid.innerHTML = VIDEOS.map(videoCard).join('');
-    const key = $('#videoFilters .filter.on')?.dataset.vfilter || 'all';
-    $$('.vcard', videoGrid).forEach((card) => {
-      card.classList.toggle('hide', key !== 'all' && card.dataset.platform !== key);
-    });
+    renderVideoGrid();
     const last = VIDEOS.reduce((latest, video) => (video.date > latest ? video.date : latest), '');
     const lastEl = $('#liveLast');
     if (lastEl && last) lastEl.textContent = `${t('live.upload')} \u00B7 ${shortDate(last)}`;
@@ -10542,6 +10619,7 @@ function boot() {
     initReel();
     initSorter();
     initLiveTabs();
+    initVideos();
   }
   initPlayer();
   initNavigation();
