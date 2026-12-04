@@ -10814,7 +10814,7 @@ function applyStatic() {
 
   /* Roster */
   $$('#roster .filters .filter').forEach((button, index) => {
-    setFilterLabel(button, t(['roster.all', 'roster.gen1', 'roster.gen2', 'roster.active', 'roster.grad', 'roster.resigned', 'roster.hiatus'][index]));
+    setFilterLabel(button, t(['roster.all', 'roster.gen1', 'roster.gen2', 'roster.active', 'roster.grad', 'roster.resigned'][index]));
   });
   const filterNote = $('#roster .filter-note');
   if (filterNote) {
