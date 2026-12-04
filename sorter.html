@@ -6259,10 +6259,14 @@ html[data-theme="light"] .album:focus-visible .cover {
   box-shadow: 0 40px 100px rgba(0, 0, 0, 0.65);
   overflow: auto;
 }
+.modal-card:focus,
+.modal-card:focus-visible { outline: none; }
 
 .modal-photo { background: #081e14; }
 
 .modal-quote-side { display: none; }
+.modal-topbar { display: contents; }
+.modal-back { display: none; }
 @media (max-width: 720px) {
   .modal-side { display: contents; }
 }
@@ -6699,6 +6703,13 @@ html[data-theme="light"] .modal-card {
   border-color: rgba(16, 36, 26, 0.14);
   box-shadow: 0 40px 100px rgba(16, 36, 26, 0.3);
 }
+html[data-theme="light"] .modal-topbar {
+  background: #f6f1e2;
+  border-bottom-color: rgba(16, 36, 26, 0.12);
+}
+html[data-theme="light"] .modal-back,
+html[data-theme="light"] .modal-close { color: #45594d; }
+html[data-theme="light"] .modal-close { border-color: rgba(16, 36, 26, 0.18); }
 html[data-theme="light"] .modal-photo { background: #e6edda; }
 html[data-theme="light"] .chip.grey { background: rgba(16, 36, 26, 0.08); }
 html[data-theme="light"] .modal-note { background: rgba(16, 36, 26, 0.04); }
@@ -6964,50 +6975,92 @@ a.sdate:focus-visible { outline: 2px solid var(--lime-ink); outline-offset: 4px;
 
 /* ---------- Member file: phone sheet ---------- */
 @media (max-width: 720px) {
-  .modal { padding: 0; }
+  .modal { padding: 10px; }
 
   .modal-card {
     width: 100%;
-    height: 100dvh;
-    max-height: 100dvh;
+    height: calc(100dvh - 20px);
+    max-height: calc(100dvh - 20px);
     display: block;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
+    border: 1px solid var(--line-soft);
+    border-radius: 24px;
+    box-shadow: 0 30px 80px rgba(3, 12, 8, 0.55);
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
   }
 
-  /* Shorter portrait band that fades into the file */
-  .modal-photo {
-    height: 34vh;
-    min-height: 280px;
-    max-height: 320px;
+  /* Sheet header: back to the roster on the left, close on the right */
+  .modal-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: calc(8px + env(safe-area-inset-top)) 12px 8px 14px;
+    background: #0a2217;
+    border-bottom: 1px solid var(--line-soft);
   }
-  .modal-photo { border-bottom: 1px solid var(--line-soft); }
-  .modal-photo img { object-position: 50% 35%; }
+  .modal-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 2px;
+    background: none;
+    border: 0;
+    color: var(--text-dim);
+    font: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .modal-back svg { width: 16px; height: 16px; }
+  .modal-back:focus-visible {
+    outline: 2px solid var(--lime);
+    outline-offset: 3px;
+  }
+
+  /* Portrait as a framed card, the way the file sheet reads on phones */
+  .modal-photo {
+    margin: 12px 14px 16px;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: 4 / 5;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--line-soft);
+  }
+  .modal-photo img { object-position: 50% 18%; }
 
   .modal-file {
-    top: calc(12px + env(safe-area-inset-top));
-    left: 14px;
+    top: 12px;
+    left: 12px;
     z-index: 4;
   }
 
   .modal-close {
-    position: fixed;
-    top: calc(12px + env(safe-area-inset-top));
-    right: 12px;
-    width: 40px;
-    height: 40px;
-    box-shadow: 0 8px 22px rgba(3, 12, 8, 0.32);
+    position: static;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 auto;
+    background: transparent;
+    border: 1px solid var(--line-soft);
+    color: var(--text-dim);
+    font-size: 19px;
+    box-shadow: none;
   }
+  .modal-close:hover { color: var(--text); border-color: var(--line); }
   .modal-close:focus-visible {
-    outline: 2px solid #08180f;
-    outline-offset: 0;
+    outline: 2px solid var(--lime);
+    outline-offset: 2px;
   }
 
-  .modal-info { padding: 16px 18px 22px; }
+  .modal-info { padding: 4px 18px 22px; }
   .modal-status { gap: 5px; margin-bottom: 8px; }
   .modal-info h3 { font-size: clamp(2.05rem, 9.4vw, 2.5rem); line-height: 1; }
   .modal-full { margin: 5px 0 14px; font-size: 11.5px; }
@@ -7602,6 +7655,8 @@ const L10N = {
     'footer.built': 'Designed & built by Qoder',
     'footer.disclaimer': 'We are not affiliated with KLP48, and all database content remains the property of KLP48 and 48 Entertainment Sdn Bhd.',
     'modal.file': 'FILE',
+    'modal.allMembers': 'All members',
+    'modal.close': 'Close member file',
     'modal.prev': 'Previous',
     'modal.next': 'Next',
     'modal.bday': 'Birthday',
@@ -7835,6 +7890,8 @@ const L10N = {
     'footer.built': 'Direka & dibina oleh Qoder',
     'footer.disclaimer': 'Kami tidak bergabung dengan KLP48, dan semua kandungan pangkalan data kekal milik KLP48 dan 48 Entertainment Sdn Bhd.',
     'modal.file': 'FAIL',
+    'modal.allMembers': 'Semua anggota',
+    'modal.close': 'Tutup fail anggota',
     'modal.prev': 'Sebelumnya',
     'modal.next': 'Seterusnya',
     'modal.bday': 'Hari jadi',
@@ -8366,7 +8423,7 @@ function openMember(id) {
   modal.classList.add('open');
   modal.setAttribute('aria-hidden', 'false');
   syncLock();
-  setTimeout(() => $('#modalClose')?.focus(), 60);
+  setTimeout(() => $('.modal-card')?.focus(), 60);
 }
 
 function closeModal() {
@@ -8434,7 +8491,7 @@ function renderMemberSched() {
 function initModal() {
   $('#modalClose')?.addEventListener('click', closeModal);
   $('#memberModal')?.addEventListener('click', (event) => {
-    if (event.target.dataset.close !== undefined) closeModal();
+    if (event.target.closest('[data-close]')) closeModal();
   });
   $('#memberPrev')?.addEventListener('click', () => stepMember(-1));
   $('#memberNext')?.addEventListener('click', () => stepMember(1));
@@ -10926,6 +10983,10 @@ function applyStatic() {
   if (disclaimer) disclaimer.textContent = t('footer.disclaimer');
 
   /* Modal */
+  const modalBack = $('#mBackLabel');
+  if (modalBack) modalBack.textContent = t('modal.allMembers');
+  const modalCloseBtn = $('#modalClose');
+  if (modalCloseBtn) modalCloseBtn.setAttribute('aria-label', t('modal.close'));
   const modalNav = $$('.modal-nav button');
   if (modalNav[0]) modalNav[0].innerHTML = `&larr; ${t('modal.prev')}`;
   if (modalNav[1]) modalNav[1].innerHTML = `${t('modal.next')} &rarr;`;
