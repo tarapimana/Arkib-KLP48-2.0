@@ -6676,7 +6676,7 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
 .play-index { padding: clamp(34px, 6vw, 64px) 0 clamp(64px, 9vw, 112px); }
 .pgrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 .pcard {
@@ -6739,7 +6739,6 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
   text-transform: uppercase;
   color: var(--lime);
 }
-.pcard-live { border-color: rgba(211, 243, 107, 0.22); }
 html[data-theme="light"] .pcard { background: rgba(255, 255, 255, 0.72); }
 @media (max-width: 900px) {
   .pgrid { grid-template-columns: 1fr; }
@@ -6833,7 +6832,7 @@ html[data-theme="light"] .pcard { background: rgba(255, 255, 255, 0.72); }
       </div>
       <h1 id="playTitle">Pick a <em>game</em>.</h1>
       <p class="play-copy" id="playCopy">
-        Two unserious toys and the live desk. Each one has its own page now.
+        Two unserious toys. Each one has its own page.
       </p>
       <a class="play-back" href="index.html">&larr; Back to the archive</a>
     </div>
@@ -6853,12 +6852,6 @@ html[data-theme="light"] .pcard { background: rgba(255, 255, 255, 0.72); }
           <span class="pcard-num">02</span>
           <h2 id="hubSorter">Song Sorter</h2>
           <p id="hubSorterDesc">Rank all fourteen songs</p>
-          <span class="pcard-go" data-hub-open>Open <span aria-hidden="true">&nearr;</span></span>
-        </a>
-        <a class="pcard pcard-live reveal" href="live.html">
-          <span class="pcard-num">03</span>
-          <h2 id="hubLive">Live <em>BETA</em></h2>
-          <p id="hubLiveDesc">Check the live signal desk</p>
           <span class="pcard-go" data-hub-open>Open <span aria-hidden="true">&nearr;</span></span>
         </a>
       </div>
@@ -7048,7 +7041,7 @@ const L10N = {
     'meta.liveTitle': 'Live \u2014 Arkib KLP48',
     'play.kicker': 'Play',
     'play.title': 'Pick a <em>game</em>.',
-    'play.copy': 'Two unserious toys and the live desk \u2014 each one has its own page now.',
+    'play.copy': 'Two unserious toys \u2014 each one has its own page now.',
     'oshiPage.kicker': 'Games \u00b7 Oshi Reel',
     'oshiPage.title': 'One spin, <em>one oshi</em>.',
     'oshiPage.copy': 'Twenty active members. One very unserious algorithm.',
@@ -7059,7 +7052,6 @@ const L10N = {
     'livePage.title': 'The room, <em>live</em>.',
     'livePage.copy': 'Hand-logged statuses from the signal desk.',
     'hub.open': 'Open',
-    'hub.liveDesc': 'Check the live signal desk',
     'play.back': 'Back to the archive',
     'nav.schedule': 'Schedule',
     'nav.members': 'Members',
@@ -7275,7 +7267,7 @@ const L10N = {
     'meta.liveTitle': 'Langsung \u2014 Arkib KLP48',
     'play.kicker': 'Permainan',
     'play.title': 'Pilih satu <em>permainan</em>.',
-    'play.copy': 'Dua permainan tidak serius dan meja isyarat \u2014 kini masing-masing ada halaman sendiri.',
+    'play.copy': 'Dua permainan tidak serius \u2014 kini masing-masing ada halaman sendiri.',
     'oshiPage.kicker': 'Permainan \u00b7 Oshi Reel',
     'oshiPage.title': 'Satu putaran, <em>satu oshi</em>.',
     'oshiPage.copy': 'Dua puluh anggota aktif. Satu algoritma yang sangat tidak serius.',
@@ -7286,7 +7278,6 @@ const L10N = {
     'livePage.title': 'Bilik itu, <em>langsung</em>.',
     'livePage.copy': 'Status dicatat manual dari meja isyarat.',
     'hub.open': 'Buka',
-    'hub.liveDesc': 'Periksa meja isyarat langsung',
     'play.back': 'Kembali ke arkib',
     'nav.schedule': 'Jadual',
     'nav.members': 'Anggota',
@@ -10259,10 +10250,8 @@ function applyStatic() {
     const playBack = $('.play-back');
     if (playBack) playBack.innerHTML = `&larr; ${t('play.back')}`;
   }
-  const hubPairs = [['#hubOshi', 'nav.oshi'], ['#hubOshiDesc', 'games.oshiDesc'], ['#hubSorter', 'nav.sorter'], ['#hubSorterDesc', 'games.sorterDesc'], ['#hubLiveDesc', 'hub.liveDesc']];
+  const hubPairs = [['#hubOshi', 'nav.oshi'], ['#hubOshiDesc', 'games.oshiDesc'], ['#hubSorter', 'nav.sorter'], ['#hubSorterDesc', 'games.sorterDesc']];
   hubPairs.forEach(([sel, key]) => { const el = $(sel); if (el) el.textContent = t(key); });
-  const hubLive = $('#hubLive');
-  if (hubLive) hubLive.innerHTML = `${t('nav.live')} <em>BETA</em>`;
   $$('[data-hub-open]').forEach((el) => { el.innerHTML = `${t('hub.open')} <span aria-hidden="true">&nearr;</span>`; });
 
   const liveSec = $('#live');
