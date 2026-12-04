@@ -6262,6 +6262,40 @@ html[data-theme="light"] .album:focus-visible .cover {
 
 .modal-photo { background: #081e14; }
 
+.modal-quote-side { display: none; }
+@media (max-width: 720px) {
+  .modal-side { display: contents; }
+}
+
+/* Desktop: portrait card with the quote tucked underneath, like a file photo */
+@media (min-width: 721px) {
+  .modal-side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 18px 0 18px 18px;
+    min-width: 0;
+  }
+  .modal-photo {
+    margin: 0;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    min-height: 0;
+    align-self: start;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--line-soft);
+  }
+  .modal-photo img { object-position: 50% 12%; }
+  .modal-quote-side {
+    display: block;
+    margin: auto 0 0;
+    padding: 8px 0 8px 14px;
+    font-size: 15.5px;
+  }
+  .modal-info .modal-quote { display: none; }
+}
+
 .modal-file {
   background: var(--lime);
   border: 0;
@@ -8265,7 +8299,10 @@ function renderMember(member) {
   $('#mFile').textContent = `${t('modal.file')} ${member.file}`;
   $('#mName').textContent = member.name;
   $('#mFull').textContent = member.full;
-  $('#mQuote').textContent = member.catch ? `\u201C${member.catch}\u201D` : t('modal.noQuote');
+  const quoteText = member.catch ? `\u201C${member.catch}\u201D` : t('modal.noQuote');
+  $('#mQuote').textContent = quoteText;
+  const quoteSide = $('#mQuoteSide');
+  if (quoteSide) quoteSide.textContent = quoteText;
   $('#mChips').innerHTML = `<span class="chip">${t('modal.generationChip', { ord: ordinal(member.gen) })}</span>${statusChip}`;
 
   $('#mFacts').innerHTML = `
