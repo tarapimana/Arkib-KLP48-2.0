@@ -6798,6 +6798,33 @@ html[data-theme="light"] #videoMore span { color: var(--ink); }
 a.sdate { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 a.sdate:hover b, a.sdate:focus-visible b { color: var(--lime-ink); }
 a.sdate:focus-visible { outline: 2px solid var(--lime-ink); outline-offset: 4px; border-radius: 6px; }
+/* ---------- Member modal history pager ---------- */
+.ms-pager {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 6px 2px;
+}
+.ms-page-btn {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.ms-page-btn:hover:not(:disabled) { background: var(--panel-2); color: var(--lime-ink); border-color: var(--line); }
+.ms-page-btn:disabled { opacity: 0.32; cursor: default; }
+.ms-page-num { font-size: 8.5px; font-weight: 700; letter-spacing: 0.14em; color: var(--text-faint); }
+
 </style>
 </head>
 <body data-page="live">
@@ -8051,35 +8078,16 @@ function renderMember(member) {
     note.textContent = '';
   }
 
-  const dates = SCHEDULE
-    .filter((item) => (item.members || []).some((name) => name.toLowerCase() === member.name.toLowerCase()))
-    .sort((a, b) => a.date.localeCompare(b.date));
+  memberSchedDates = memberScheduleDates(member);
+  memberHistPage = 0;
   const schedBlock = $('#mSchedBlock');
   if (schedBlock) {
-    schedBlock.hidden = !dates.length;
+    schedBlock.hidden = !memberSchedDates.length;
     const schedTitle = $('#mSchedTitle');
     const schedCount = $('#mSchedCount');
     if (schedTitle) schedTitle.textContent = t('modal.sched');
-    if (schedCount) schedCount.textContent = dates.length ? t('modal.schedCount', { n: dates.length }) : '';
-    const schedList = $('#mSched');
-    if (schedList) {
-      const upcoming = dates.filter((item) => !schedIsPast(item));
-      const history = dates.filter((item) => schedIsPast(item)).sort((a, b) => b.date.localeCompare(a.date));
-      const rowFor = (item, isPast) => {
-        const d = parseIso(item.date);
-        const day = d ? `${String(d.d).padStart(2, '0')} ${cal().short[d.m - 1]}` : item.date;
-        const kind = item.kind === 'show' ? t('sched.show') : t('sched.event');
-        return `<li><button type="button" class="ms-item${isPast ? ' is-past' : ''}" data-date="${esc(item.date)}" data-title="${esc(item.title)}">
-          <span class="ms-date">${esc(day)}</span>
-          <span class="ms-title">${esc(item.title)}</span>
-          <span class="ms-kind">${esc(kind)}</span>
-        </button></li>`;
-      };
-      const group = (label, arr, isPast) => (arr.length
-        ? `<li class="ms-group">${esc(label)}</li>${arr.map((item) => rowFor(item, isPast)).join('')}`
-        : '');
-      schedList.innerHTML = group(t('sched.upcoming'), upcoming, false) + group(t('sched.history'), history, true);
-    }
+    if (schedCount) schedCount.textContent = memberSchedDates.length ? t('modal.schedCount', { n: memberSchedDates.length }) : '';
+    renderMemberSched();
   }
 
   $('#mCount').textContent = `${String(index + 1).padStart(2, '0')} / ${members.length}`;
@@ -8115,6 +8123,51 @@ function stepMember(direction) {
   renderMember(members[nextIndex]);
 }
 
+let memberSchedDates = [];
+let memberHistPage = 0;
+const MEMBER_HIST_PAGE_SIZE = 3;
+
+function memberScheduleDates(member) {
+  return SCHEDULE
+    .filter((item) => (item.members || []).some((name) => name.toLowerCase() === member.name.toLowerCase()))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function renderMemberSched() {
+  const schedList = $('#mSched');
+  if (!schedList) return;
+  const upcoming = memberSchedDates.filter((item) => !schedIsPast(item));
+  const history = memberSchedDates.filter((item) => schedIsPast(item)).sort((a, b) => b.date.localeCompare(a.date));
+
+  const rowFor = (item, isPast) => {
+    const d = parseIso(item.date);
+    const day = d ? `${String(d.d).padStart(2, '0')} ${cal().short[d.m - 1]}` : item.date;
+    const kind = item.kind === 'show' ? t('sched.show') : t('sched.event');
+    return `<li><button type="button" class="ms-item${isPast ? ' is-past' : ''}" data-date="${esc(item.date)}" data-title="${esc(item.title)}">
+      <span class="ms-date">${esc(day)}</span>
+      <span class="ms-title">${esc(item.title)}</span>
+      <span class="ms-kind">${esc(kind)}</span>
+    </button></li>`;
+  };
+  const group = (label, arr, isPast) => (arr.length
+    ? `<li class="ms-group">${esc(label)}</li>${arr.map((item) => rowFor(item, isPast)).join('')}`
+    : '');
+
+  const pages = Math.max(1, Math.ceil(history.length / MEMBER_HIST_PAGE_SIZE));
+  memberHistPage = Math.min(memberHistPage, pages - 1);
+  const start = memberHistPage * MEMBER_HIST_PAGE_SIZE;
+  const pageRows = history.slice(start, start + MEMBER_HIST_PAGE_SIZE);
+  const pager = pages > 1
+    ? `<li class="ms-pager">
+        <button type="button" class="ms-page-btn" data-ms-page="prev"${memberHistPage === 0 ? ' disabled' : ''} aria-label="${esc(t('bday.prev'))}">&lsaquo;</button>
+        <span class="ms-page-num">${memberHistPage + 1} / ${pages}</span>
+        <button type="button" class="ms-page-btn" data-ms-page="next"${memberHistPage >= pages - 1 ? ' disabled' : ''} aria-label="${esc(t('bday.next'))}">&rsaquo;</button>
+      </li>`
+    : '';
+
+  schedList.innerHTML = group(t('sched.upcoming'), upcoming, false) + group(t('sched.history'), pageRows, true) + pager;
+}
+
 function initModal() {
   $('#modalClose')?.addEventListener('click', closeModal);
   $('#memberModal')?.addEventListener('click', (event) => {
@@ -8123,6 +8176,12 @@ function initModal() {
   $('#memberPrev')?.addEventListener('click', () => stepMember(-1));
   $('#memberNext')?.addEventListener('click', () => stepMember(1));
   $('#mSched')?.addEventListener('click', (event) => {
+    const pageBtn = event.target.closest('[data-ms-page]');
+    if (pageBtn) {
+      memberHistPage = Math.max(0, memberHistPage + (pageBtn.dataset.msPage === 'prev' ? -1 : 1));
+      renderMemberSched();
+      return;
+    }
     const item = event.target.closest('.ms-item');
     if (!item) return;
     revealSchedule(item.dataset.date, item.dataset.title);
