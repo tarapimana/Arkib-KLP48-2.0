@@ -6672,6 +6672,80 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
   .nav-links { display: none; }
 }
 
+/* Games hub — one card per page */
+.play-index { padding: clamp(34px, 6vw, 64px) 0 clamp(64px, 9vw, 112px); }
+.pgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.pcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 240px;
+  padding: 28px 26px 24px;
+  border: 1px solid var(--line-soft);
+  border-radius: 18px;
+  background: rgba(6, 21, 14, 0.42);
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color 0.25s ease, transform 0.25s ease, background 0.25s ease;
+}
+.pcard:hover {
+  border-color: var(--line);
+  background: rgba(211, 243, 107, 0.06);
+  transform: translateY(-3px);
+}
+.pcard-num {
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+.pcard h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  margin: 0;
+}
+.pcard h2 em {
+  font-style: normal;
+  font-size: 0.52em;
+  vertical-align: 0.25em;
+  letter-spacing: 0.14em;
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--lime);
+}
+.pcard p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--text-dim);
+  max-width: 30ch;
+}
+.pcard-go {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+.pcard-live { border-color: rgba(211, 243, 107, 0.22); }
+html[data-theme="light"] .pcard { background: rgba(255, 255, 255, 0.72); }
+@media (max-width: 900px) {
+  .pgrid { grid-template-columns: 1fr; }
+  .pcard { min-height: 0; padding: 22px 20px; }
+}
+
 </style>
 </head>
 <body data-page="home">
@@ -6679,6 +6753,7 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
 
 <div class="site-bg" aria-hidden="true">
   <video id="heroVideo" muted loop playsinline preload="metadata" poster="assets/hero/hero-poster.jpg">
+    <source src="assets/hero/hero-loop.av1.mp4" type='video/mp4; codecs="av01.0.08M.08"'>
     <source src="assets/hero/hero-loop.mp4" type="video/mp4">
   </video>
   <div class="site-scrim"></div>
@@ -6694,7 +6769,7 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
     </a>
     <nav class="nav-links" aria-label="Games and live">
       <a href="games.html" data-nav="games">Games</a>
-      <a href="games.html#live" data-nav="live">Live <em>BETA</em></a>
+      <a href="live.html" data-nav="live">Live <em>BETA</em></a>
     </nav>
     <div class="lang-switch" role="group" aria-label="Language / Bahasa">
       <button type="button" data-lang="en" class="on" aria-pressed="true">EN</button>
@@ -6726,10 +6801,10 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
     </nav>
     <div class="mm-side">
       <p class="mm-side-head">Games</p>
-      <a href="games.html#oshi">Oshi Reel</a>
-      <a href="games.html#sorter">Song Sorter</a>
+      <a href="oshi.html">Oshi Reel</a>
+      <a href="sorter.html">Song Sorter</a>
       <p class="mm-side-head">Live</p>
-      <a href="games.html#live">Live <em>BETA</em></a>
+      <a href="live.html">Live <em>BETA</em></a>
       <p class="mm-side-head">KLP48 Official Directory</p>
       <a href="https://www.instagram.com/klp48_official" target="_blank" rel="noopener noreferrer">Instagram &nearr;</a>
       <a href="https://klp48.my" target="_blank" rel="noopener noreferrer">Official Site &nearr;</a>
@@ -7153,9 +7228,9 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
           <a href="#wire">News</a>
           <a href="#birthdays">Birthdays</a>
           <a href="#videos">Videos</a>
-          <a href="games.html#oshi">Oshi Reel</a>
-          <a href="games.html#sorter">Song Sorter</a>
-          <a href="games.html#live">Live (BETA)</a>
+          <a href="oshi.html">Oshi Reel</a>
+          <a href="sorter.html">Song Sorter</a>
+          <a href="live.html">Live (BETA)</a>
         </div>
       </div>
       <div class="foot-col">
@@ -7298,10 +7373,24 @@ const PAGE = document.body.dataset.page || 'home';
 const L10N = {
   en: {
     'meta.title': 'Arkib KLP48',
-    'meta.gamesTitle': 'Games & Live \u2014 Arkib KLP48',
+    'meta.gamesTitle': 'Games \u2014 Arkib KLP48',
+    'meta.oshiTitle': 'Oshi Reel \u2014 Arkib KLP48',
+    'meta.sorterTitle': 'Song Sorter \u2014 Arkib KLP48',
+    'meta.liveTitle': 'Live \u2014 Arkib KLP48',
     'play.kicker': 'Play',
-    'play.title': 'Games & <em>live</em>.',
-    'play.copy': 'The unserious corner of the archive \u2014 spin for an oshi, rank all fourteen songs, and check the signal desk before you go.',
+    'play.title': 'Pick a <em>game</em>.',
+    'play.copy': 'Two unserious toys and the live desk \u2014 each one has its own page now.',
+    'oshiPage.kicker': 'Games \u00b7 Oshi Reel',
+    'oshiPage.title': 'One spin, <em>one oshi</em>.',
+    'oshiPage.copy': 'Twenty active members. One very unserious algorithm.',
+    'sorterPage.kicker': 'Games \u00b7 Song Sorter',
+    'sorterPage.title': 'Your taste, <em>ranked</em>.',
+    'sorterPage.copy': 'Fourteen songs enter. One order comes out.',
+    'livePage.kicker': 'Live desk',
+    'livePage.title': 'The room, <em>live</em>.',
+    'livePage.copy': 'Hand-logged statuses from the signal desk.',
+    'hub.open': 'Open',
+    'hub.liveDesc': 'Check the live signal desk',
     'play.back': 'Back to the archive',
     'nav.schedule': 'Schedule',
     'nav.members': 'Members',
@@ -7424,7 +7513,7 @@ const L10N = {
     'video.platform.youtube': 'YouTube',
     'video.platform.shorts': 'Shorts',
     'video.platform.tiktok': 'TikTok',
-    'oshi.kicker': 'Games \u00B7 Oshi Reel',
+    'oshi.kicker': 'Oshi Reel',
     'oshi.h2': 'Let the archive<br><em>choose your oshi.</em>',
     'oshi.copy': 'No polls, no politics \u2014 just the reel. One tap and today\u2019s bias is decided for you. Twenty active members, one very unserious algorithm.',
     'oshi.note': 'Blame the archive, not us',
@@ -7435,7 +7524,7 @@ const L10N = {
     'oshi.reading': 'READING THE REEL',
     'oshi.moment': 'One moment\u2026',
     'oshi.again': 'SPIN AGAIN \u2197',
-    'sorter.kicker': 'Games \u00B7 Song Sorter',
+    'sorter.kicker': 'Song Sorter',
     'sorter.h2': 'Fourteen songs.<br><em>Your order.</em>',
     'sorter.copy': 'No playlists, no skips. Every track enters a two-tap duel, and a binary sort works out where it belongs in your ranking. Tap the one you\u2019d keep.',
     'sorter.round': 'ROUND',
@@ -7511,10 +7600,24 @@ const L10N = {
   },
   bm: {
     'meta.title': 'Arkib KLP48',
-    'meta.gamesTitle': 'Permainan & Langsung \u2014 Arkib KLP48',
+    'meta.gamesTitle': 'Permainan \u2014 Arkib KLP48',
+    'meta.oshiTitle': 'Oshi Reel \u2014 Arkib KLP48',
+    'meta.sorterTitle': 'Penyusun Lagu \u2014 Arkib KLP48',
+    'meta.liveTitle': 'Langsung \u2014 Arkib KLP48',
     'play.kicker': 'Permainan',
-    'play.title': 'Permainan & <em>langsung</em>.',
-    'play.copy': 'Sudut tidak serius arkib \u2014 putar untuk oshi, susun kesemua empat belas lagu, dan periksa meja isyarat sebelum beredar.',
+    'play.title': 'Pilih satu <em>permainan</em>.',
+    'play.copy': 'Dua permainan tidak serius dan meja isyarat \u2014 kini masing-masing ada halaman sendiri.',
+    'oshiPage.kicker': 'Permainan \u00b7 Oshi Reel',
+    'oshiPage.title': 'Satu putaran, <em>satu oshi</em>.',
+    'oshiPage.copy': 'Dua puluh anggota aktif. Satu algoritma yang sangat tidak serius.',
+    'sorterPage.kicker': 'Permainan \u00b7 Penyusun Lagu',
+    'sorterPage.title': 'Citarasa anda, <em>disusun</em>.',
+    'sorterPage.copy': 'Empat belas lagu masuk. Satu susunan keluar.',
+    'livePage.kicker': 'Meja isyarat',
+    'livePage.title': 'Bilik itu, <em>langsung</em>.',
+    'livePage.copy': 'Status dicatat manual dari meja isyarat.',
+    'hub.open': 'Buka',
+    'hub.liveDesc': 'Periksa meja isyarat langsung',
     'play.back': 'Kembali ke arkib',
     'nav.schedule': 'Jadual',
     'nav.members': 'Anggota',
@@ -7637,7 +7740,7 @@ const L10N = {
     'video.platform.youtube': 'YouTube',
     'video.platform.shorts': 'Shorts',
     'video.platform.tiktok': 'TikTok',
-    'oshi.kicker': 'Permainan \u00B7 Oshi Reel',
+    'oshi.kicker': 'Oshi Reel',
     'oshi.h2': 'Biarkan arkib<br><em>pilih oshi anda.</em>',
     'oshi.copy': 'Tiada undian, tiada politik \u2014 hanya reel. Satu ketikan dan bias hari ini ditentukan untuk anda. Dua puluh anggota aktif, satu algoritma yang sangat tidak serius.',
     'oshi.note': 'Salahkan arkib, bukan kami',
@@ -7648,7 +7751,7 @@ const L10N = {
     'oshi.reading': 'MEMBACA REEL',
     'oshi.moment': 'Sebentar\u2026',
     'oshi.again': 'PUTAR LAGI \u2197',
-    'sorter.kicker': 'Permainan \u00B7 Penyusun Lagu',
+    'sorter.kicker': 'Penyusun Lagu',
     'sorter.h2': 'Empat belas lagu.<br><em>Susunan anda.</em>',
     'sorter.copy': 'Tiada senarai main, tiada langkau. Setiap lagu memasuki pertandingan dua ketikan, dan isihan binari menentukan kedudukannya dalam ranking anda. Ketik yang anda mahu kekalkan.',
     'sorter.round': 'PUSINGAN',
@@ -10085,6 +10188,7 @@ async function shareRanking() {
 }
 
 function initSorter() {
+  if (!$('#sorterStage')) return;
   $('#duelA')?.addEventListener('click', () => pickDuel('a'));
   $('#duelB')?.addEventListener('click', () => pickDuel('b'));
   $('#sorterRestart')?.addEventListener('click', startSorter);
@@ -10353,7 +10457,8 @@ function setSecHead(rootSel, kickerKey, h2Key, copyKey) {
 
 function applyStatic() {
   document.documentElement.lang = LANG === 'bm' ? 'ms' : 'en';
-  document.title = PAGE === 'games' ? t('meta.gamesTitle') : t('meta.title');
+  const titleKey = { home: 'meta.title', games: 'meta.gamesTitle', oshi: 'meta.oshiTitle', sorter: 'meta.sorterTitle', live: 'meta.liveTitle' }[PAGE] || 'meta.title';
+  document.title = t(titleKey);
 
   $$('[data-lang]').forEach((button) => {
     const on = button.dataset.lang === LANG;
@@ -10391,9 +10496,10 @@ function applyStatic() {
     const num = link.querySelector('span');
     link.innerHTML = `${num ? `<span>${num.textContent}</span>` : ''}${t(key)}`;
   });
-  const sideKeys = { '#oshi': 'nav.oshi', '#sorter': 'nav.sorter', '#live': 'nav.live' };
+  const sideKeys = { 'oshi.html': 'nav.oshi', 'sorter.html': 'nav.sorter', 'live.html': 'nav.live' };
   $$('#mobileMenu .mm-side a').forEach((link) => {
-    const key = sideKeys[sectionKey(link.getAttribute('href'))];
+    const href = link.getAttribute('href') || '';
+    const key = sideKeys[href];
     if (!key) return;
     const arrow = link.getAttribute('href').startsWith('http') ? ' &nearr;' : '';
     const beta = key === 'nav.live' ? ' <em>BETA</em>' : '';
@@ -10468,14 +10574,27 @@ function applyStatic() {
 
   const playTitle = $('#playTitle');
   if (playTitle) {
-    const playKicker = $('#playKicker');
-    if (playKicker) playKicker.textContent = t('play.kicker');
-    playTitle.innerHTML = t('play.title');
-    const playCopy = $('#playCopy');
-    if (playCopy) playCopy.textContent = t('play.copy');
+    const pageKeys = {
+      games: ['play.kicker', 'play.title', 'play.copy'],
+      oshi: ['oshiPage.kicker', 'oshiPage.title', 'oshiPage.copy'],
+      sorter: ['sorterPage.kicker', 'sorterPage.title', 'sorterPage.copy'],
+      live: ['livePage.kicker', 'livePage.title', 'livePage.copy'],
+    }[PAGE];
+    if (pageKeys) {
+      const playKicker = $('#playKicker');
+      if (playKicker) playKicker.textContent = t(pageKeys[0]);
+      playTitle.innerHTML = t(pageKeys[1]);
+      const playCopy = $('#playCopy');
+      if (playCopy) playCopy.textContent = t(pageKeys[2]);
+    }
     const playBack = $('.play-back');
     if (playBack) playBack.innerHTML = `&larr; ${t('play.back')}`;
   }
+  const hubPairs = [['#hubOshi', 'nav.oshi'], ['#hubOshiDesc', 'games.oshiDesc'], ['#hubSorter', 'nav.sorter'], ['#hubSorterDesc', 'games.sorterDesc'], ['#hubLiveDesc', 'hub.liveDesc']];
+  hubPairs.forEach(([sel, key]) => { const el = $(sel); if (el) el.textContent = t(key); });
+  const hubLive = $('#hubLive');
+  if (hubLive) hubLive.innerHTML = `${t('nav.live')} <em>BETA</em>`;
+  $$('[data-hub-open]').forEach((el) => { el.innerHTML = `${t('hub.open')} <span aria-hidden="true">&nearr;</span>`; });
 
   const liveSec = $('#live');
   if (liveSec) {
