@@ -6988,7 +6988,7 @@ a.sdate:focus-visible { outline: 2px solid var(--lime-ink); outline-offset: 4px;
       <a href="index.html#roster" data-section="roster"><span>03</span>Members</a>
       <a href="index.html#wire" data-section="wire"><span>04</span>News</a>
       <a href="index.html#birthdays" data-section="birthdays"><span>05</span>Birthdays</a>
-      <a href="index.html#videos" data-section="videos"><span>06</span>Videos</a>
+      <a href="videos.html" data-section="videos"><span>06</span>Videos</a>
     </nav>
     <div class="mm-side">
       <p class="mm-side-head">Games</p>
@@ -7102,7 +7102,7 @@ a.sdate:focus-visible { outline: 2px solid var(--lime-ink); outline-offset: 4px;
             <a href="index.html#roster">Members</a>
             <a href="index.html#wire">News</a>
             <a href="index.html#birthdays">Birthdays</a>
-            <a href="index.html#videos">Videos</a>
+            <a href="videos.html">Videos</a>
           </div>
           <div class="foot-group">
             <a href="oshi.html">Oshi Reel</a>
@@ -7391,7 +7391,7 @@ const L10N = {
     'video.allVideos': 'All videos',
     'video.more': 'Load more',
     'videosPage.kicker': 'Videos \u00B7 Full archive',
-    'videosPage.title': 'Every upload, <em>in order</em>.',
+    'videosPage.title': 'The moving <em>archive</em>.',
     'videosPage.copy': 'From fresh drops to day-one archives: YouTube, Shorts, past streams, and TikToks \u2014 all the stage highlights and unscripted chaos the news page missed. Twenty-four at a time.',
     'video.watch': 'Watch',
     'video.platform.youtube': 'YouTube',
@@ -7622,7 +7622,7 @@ const L10N = {
     'video.allVideos': 'Semua video',
     'video.more': 'Muat lagi',
     'videosPage.kicker': 'Video \u00B7 Arkib penuh',
-    'videosPage.title': 'Setiap muat naik, <em>berurutan</em>.',
+    'videosPage.title': 'Arkib <em>bergerak</em>.',
     'videosPage.copy': 'Dari pelancaran terbaharu hingga arkib hari pertama: YouTube, Shorts, siaran lepas dan TikTok \u2014 semua detik pentas dan kekecohan tanpa skrip yang terlepas dari halaman berita. Dua puluh empat sekali.',
     'video.watch': 'Tonton',
     'video.platform.youtube': 'YouTube',
@@ -10446,7 +10446,7 @@ function applyStatic() {
   const MM = {
     '#top': 'nav.home', '#discography': 'disc.kicker', '#schedule': 'nav.schedule',
     '#roster': 'nav.members', '#wire': 'nav.news', '#birthdays': 'nav.birthdays',
-    '#videos': 'nav.videos'
+    '#videos': 'nav.videos', 'videos.html': 'nav.videos'
   };
   const sectionKey = (href) => String(href || '').replace(/^(?:index|games)\.html/, '');
   $$('#mobileMenu .mm-main a').forEach((link) => {
@@ -10701,13 +10701,13 @@ function applyStatic() {
   if (footCopy) footCopy.textContent = t('footer.archiveCopy');
   const FOOT = {
     '#schedule': 'nav.schedule', '#roster': 'nav.members', '#wire': 'nav.news',
-    '#birthdays': 'nav.birthdays', '#videos': 'nav.videos', '#oshi': 'nav.oshi',
+    '#birthdays': 'nav.birthdays', '#videos': 'nav.videos', 'videos.html': 'nav.videos',
+    '#oshi': 'nav.oshi',
     '#sorter': 'nav.sorter', '#live': 'nav.live', '#discography': 'disc.kicker'
   };
   $$('.foot-links a').forEach((link) => {
     const href = link.getAttribute('href') || '';
     const id = sectionKey(href);
-    if (!id.startsWith('#')) return;
     const key = FOOT[id];
     if (key) link.textContent = id === '#live' ? `${t(key)} (BETA)` : t(key);
   });
