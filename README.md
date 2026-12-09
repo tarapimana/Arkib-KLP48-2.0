@@ -4,7 +4,8 @@ A single-file fan archive for KLP48: discography, schedule, members, news,
 birthdays and videos. Dark/light themes, English/Bahasa Melayu, and an in-page
 YouTube player.
 
-**Live:** https://tarapimana.github.io/Arkib-KLP48-2.0/
+**Live:** https://tarapimana.github.io/arkibklp48/
+**Repo:** https://github.com/tarapimana/arkibklp48
 
 ## Files
 
