@@ -6823,7 +6823,7 @@ html[data-theme="light"] .nf-field input::-webkit-calendar-picker-indicator { fi
 .play-index { padding: clamp(34px, 6vw, 64px) 0 clamp(64px, 9vw, 112px); }
 .pgrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 14px;
 }
 .pcard {
@@ -7209,7 +7209,7 @@ html[data-theme="light"] .play-hero .play-back {
       </div>
       <h1 id="playTitle">Pick a <em>game</em>.</h1>
       <p class="play-copy" id="playCopy">
-        Three unserious toys. Each one has its own page.
+        Two unserious toys. Each one has its own page.
       </p>
       <a class="play-back" href="index.html">&larr; Back to the archive</a>
     </div>
@@ -7219,20 +7219,14 @@ html[data-theme="light"] .play-hero .play-back {
   <section class="play-index">
     <div class="wrap">
       <div class="pgrid">
-        <a class="pcard reveal" href="oshi.html">
-          <span class="pcard-num">01</span>
-          <h2 id="hubOshi">Oshi Reel</h2>
-          <p id="hubOshiDesc">Spin the reel for today&rsquo;s oshi</p>
-          <span class="pcard-go" data-hub-open>Open <span aria-hidden="true">&nearr;</span></span>
-        </a>
         <a class="pcard reveal" href="sorter.html">
-          <span class="pcard-num">02</span>
+          <span class="pcard-num">01</span>
           <h2 id="hubSorter">Song Sorter</h2>
           <p id="hubSorterDesc">Rank all fourteen songs</p>
           <span class="pcard-go" data-hub-open>Open <span aria-hidden="true">&nearr;</span></span>
         </a>
         <a class="pcard reveal" href="oshi-sorter.html">
-          <span class="pcard-num">03</span>
+          <span class="pcard-num">02</span>
           <h2 id="hubOshiSorter">Oshi Sorter</h2>
           <p id="hubOshiSorterDesc">Rank all twenty members</p>
           <span class="pcard-go" data-hub-open>Open <span aria-hidden="true">&nearr;</span></span>
@@ -7432,7 +7426,7 @@ const L10N = {
     'meta.videosTitle': 'Videos \u2014 Arkib KLP48',
     'play.kicker': 'Play',
     'play.title': 'Pick a <em>game</em>.',
-    'play.copy': 'Three unserious toys \u2014 each one has its own page now.',
+    'play.copy': 'Two unserious toys \u2014 each one has its own page now.',
     'oshiPage.kicker': 'Games \u00b7 Oshi Reel',
     'oshiPage.title': 'One spin, <em>one oshi</em>.',
     'oshiPage.copy': 'Twenty active members. One very unserious algorithm.',
@@ -7689,7 +7683,7 @@ const L10N = {
     'meta.videosTitle': 'Video \u2014 Arkib KLP48',
     'play.kicker': 'Permainan',
     'play.title': 'Pilih satu <em>permainan</em>.',
-    'play.copy': 'Tiga permainan tidak serius \u2014 kini masing-masing ada halaman sendiri.',
+    'play.copy': 'Dua permainan tidak serius \u2014 kini masing-masing ada halaman sendiri.',
     'oshiPage.kicker': 'Permainan \u00b7 Oshi Reel',
     'oshiPage.title': 'Satu putaran, <em>satu oshi</em>.',
     'oshiPage.copy': 'Dua puluh anggota aktif. Satu algoritma yang sangat tidak serius.',
@@ -10825,7 +10819,7 @@ function applyStatic() {
     const playBack = $('.play-back');
     if (playBack) playBack.innerHTML = `&larr; ${t('play.back')}`;
   }
-  const hubPairs = [['#hubOshi', 'nav.oshi'], ['#hubOshiDesc', 'games.oshiDesc'], ['#hubSorter', 'nav.sorter'], ['#hubSorterDesc', 'games.sorterDesc'], ['#hubOshiSorter', 'nav.osorter'], ['#hubOshiSorterDesc', 'games.osorterDesc']];
+  const hubPairs = [['#hubSorter', 'nav.sorter'], ['#hubSorterDesc', 'games.sorterDesc'], ['#hubOshiSorter', 'nav.osorter'], ['#hubOshiSorterDesc', 'games.osorterDesc']];
   hubPairs.forEach(([sel, key]) => { const el = $(sel); if (el) el.textContent = t(key); });
   $$('[data-hub-open]').forEach((el) => { el.innerHTML = `${t('hub.open')} <span aria-hidden="true">&nearr;</span>`; });
 
