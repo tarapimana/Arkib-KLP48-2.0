@@ -7463,7 +7463,6 @@ html[data-theme="light"] .pick-search input:focus { box-shadow: 0 0 0 2px rgba(7
     </nav>
     <div class="mm-side">
       <p class="mm-side-head">Games</p>
-      <a href="oshi.html">Oshi Reel</a>
       <a href="sorter.html">Song Sorter</a>
       <a href="oshi-sorter.html">Oshi Sorter</a>
       <p class="mm-side-head">Live</p>
@@ -7643,7 +7642,6 @@ html[data-theme="light"] .pick-search input:focus { box-shadow: 0 0 0 2px rgba(7
             <a href="videos.html">Videos</a>
           </div>
           <div class="foot-group">
-            <a href="oshi.html">Oshi Reel</a>
             <a href="sorter.html">Song Sorter</a>
             <a href="oshi-sorter.html">Oshi Sorter</a>
             <a href="live.html">Live (BETA)</a>
@@ -7952,6 +7950,8 @@ const L10N = {
     'oshi.reading': 'READING THE REEL',
     'oshi.moment': 'One moment\u2026',
     'oshi.again': 'SPIN AGAIN \u2197',
+    'oshi.empty': 'Pick today\u2019s oshi',
+    'oshi.emptyMeta': 'Tap to spin',
     'sorter.kicker': 'Song Sorter',
     'sorter.h2': 'Your songs.<br><em>Your order.</em>',
     'sorter.copy': 'Choose the tracks in play, then let every two-tap duel work out where they belong in your ranking. Tap the one you\u2019d keep.',
@@ -8222,6 +8222,8 @@ const L10N = {
     'oshi.reading': 'MEMBACA REEL',
     'oshi.moment': 'Sebentar\u2026',
     'oshi.again': 'PUTAR LAGI \u2197',
+    'oshi.empty': 'Pilih oshi hari ini',
+    'oshi.emptyMeta': 'Ketik untuk putar',
     'sorter.kicker': 'Penyusun Lagu',
     'sorter.h2': 'Lagu pilihan anda.<br><em>Susunan anda.</em>',
     'sorter.copy': 'Pilih lagu yang bermain, kemudian biarkan setiap pertandingan dua ketikan menentukan kedudukan mereka dalam ranking anda. Ketik yang anda mahu kekalkan.',
@@ -11298,7 +11300,7 @@ function applyStatic() {
     const num = link.querySelector('span');
     link.innerHTML = `${num ? `<span>${num.textContent}</span>` : ''}${t(key)}`;
   });
-  const sideKeys = { 'oshi.html': 'nav.oshi', 'sorter.html': 'nav.sorter', 'oshi-sorter.html': 'nav.osorter', 'live.html': 'nav.live', 'videos.html': 'video.allVideos' };
+  const sideKeys = { 'sorter.html': 'nav.sorter', 'oshi-sorter.html': 'nav.osorter', 'live.html': 'nav.live', 'videos.html': 'video.allVideos' };
   $$('#mobileMenu .mm-side a').forEach((link) => {
     const href = link.getAttribute('href') || '';
     const key = sideKeys[href];
@@ -11695,6 +11697,7 @@ if (document.readyState === 'loading') {
   var HIDE_KEY = 'klp48-oshi-rail-hidden';
   var today = new Date().toISOString().slice(0, 10);
   var page = document.body.dataset.page || '';
+  var spinning = false;
 
   function readPick() {
     try {
@@ -11709,12 +11712,42 @@ if (document.readyState === 'loading') {
     try { return window.sessionStorage.getItem(HIDE_KEY) === '1'; } catch (error) { return false; }
   }
   function label(key, fallback) {
-    try { return typeof t === 'function' ? t(key) : fallback; } catch (error) { return fallback; }
+    try {
+      if (typeof t !== 'function') return fallback;
+      var value = t(key);
+      return (!value || value === key) ? fallback : value;
+    } catch (error) { return fallback; }
   }
+  function roster() {
+    try {
+      var all = (typeof members !== 'undefined') ? members : [];
+      return all.filter(function (m) { return m.cat === 'active' && m.photo; });
+    } catch (error) { return []; }
+  }
+  function homeOf(m) { return (m.birthplace || '').split(',')[0].trim(); }
+  function metaOf(m) {
+    var text = m.file + ' \u00B7 GEN ' + m.gen;
+    var home = homeOf(m);
+    if (home) text += ' \u00B7 ' + home;
+    return text;
+  }
+  function savePick(m) {
+    try {
+      window.sessionStorage.setItem(PICK_KEY, JSON.stringify({
+        id: m.id, name: m.name, file: m.file, gen: m.gen, home: homeOf(m), date: today
+      }));
+    } catch (error) { /* ignore */ }
+  }
+
   function mount() {
-    if (page === 'oshi' || isHidden() || document.getElementById('oshiRail')) return;
+    if (isHidden() || document.getElementById('oshiRail')) return;
+    var list = roster();
+    if (!list.length) return;
     var pick = readPick();
-    if (!pick) return;
+    if (!pick && page === 'home') return;
+    var current = pick ? list.filter(function (m) { return m.id === pick.id; })[0] : null;
+    if (pick && !current) return;
+
     if (!document.getElementById('oshiRailStyles')) {
       var style = document.createElement('style');
       style.id = 'oshiRailStyles';
@@ -11726,13 +11759,24 @@ if (document.readyState === 'loading') {
         '.or-close{width:18px;height:18px;display:grid;place-items:center;padding:0;border:0;background:none;color:rgba(243,241,227,.55);font-size:14px;line-height:1;cursor:pointer}',
         '.or-close:hover{color:var(--lime,#d3f36b)}',
         '.or-close-m{display:none}',
-        '.or-photo{display:block;aspect-ratio:4/5;overflow:hidden;background:#0c281b;border:1px solid rgba(243,241,227,.16)}',
-        '.or-photo img{width:100%;height:100%;object-fit:cover;display:block}',
-        '.or-name{margin:9px 0 0;font-family:var(--font-display,serif);font-size:20px;line-height:.95;letter-spacing:-.01em;text-transform:uppercase;color:#f3f1e3}',
-        '.or-meta{margin:5px 0 0;font-size:7.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(243,241,227,.55);white-space:nowrap}',
-        '.or-again{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(243,241,227,.16);font-size:7.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--lime,#d3f36b);text-decoration:none}',
+        '.or-photo{position:relative;display:block;width:100%;padding:0;aspect-ratio:4/5;overflow:hidden;background:#0c281b;border:1px solid rgba(243,241,227,.16);cursor:pointer;font:inherit}',
+        '.or-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:filter .18s ease,opacity .18s ease}',
+        '.or-photo:focus-visible{outline:2px solid var(--lime,#d3f36b);outline-offset:2px}',
+        '.or-flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.9),rgba(211,243,107,.35) 55%,transparent 75%)}',
+        '.oshi-rail.is-spinning .or-flash{animation:oshiFlash .5s ease-out}',
+        '.oshi-rail.is-spinning .or-photo img{filter:blur(1.1px) saturate(.9)}',
+        '.oshi-rail.is-spinning .or-name,.oshi-rail.is-spinning .or-meta{opacity:.62}',
+        '.or-photo.is-empty img{opacity:.32;filter:blur(7px) saturate(.5)}',
+        '.or-name{margin:9px 0 0;font-family:var(--font-display,serif);font-size:20px;line-height:.95;letter-spacing:-.01em;text-transform:uppercase;color:#f3f1e3;transition:opacity .18s ease}',
+        '.or-meta{margin:5px 0 0;font-size:7.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(243,241,227,.55);white-space:nowrap;transition:opacity .18s ease}',
+        '.or-again{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:10px;padding:8px 0 0;border:0;border-top:1px solid rgba(243,241,227,.16);background:none;font:inherit;font-size:7.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--lime,#d3f36b);text-align:left;cursor:pointer}',
         '.or-again:hover{color:#f3f1e3}',
+        '.or-again:disabled{opacity:.45;cursor:default}',
+        '.or-again-mark{font-size:11px;line-height:1}',
+        '.oshi-rail.is-spinning .or-again-mark{animation:oshiSpin .7s linear infinite}',
         '@keyframes oshiRailIn{from{opacity:0;transform:translateY(calc(-50% + 14px))}to{opacity:1;transform:translateY(-50%)}}',
+        '@keyframes oshiFlash{0%{opacity:0}18%{opacity:.85}100%{opacity:0}}',
+        '@keyframes oshiSpin{to{transform:rotate(360deg)}}',
         '@media (max-width:1023px){',
         '.oshi-rail{right:auto;left:12px;top:auto;bottom:14px;width:auto;max-width:min(320px,calc(100vw - 96px));transform:none;display:flex;align-items:center;gap:10px;padding:7px 9px;animation:oshiRailInMobile .4s ease both}',
         '.oshi-rail::before{display:none}',
@@ -11743,39 +11787,114 @@ if (document.readyState === 'loading') {
         '.or-again{display:none}',
         '.or-close{order:3;margin-left:2px;width:22px;height:22px}',
         '.or-close-m{display:grid}',
-        '.oshi-rail .or-body{display:flex;flex-direction:column;gap:3px;min-width:0;order:1}',
+        '.oshi-rail .or-body{display:flex;flex-direction:column;gap:3px;min-width:0;order:1;cursor:pointer}',
         '}',
         '@keyframes oshiRailInMobile{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}',
-        '@media (prefers-reduced-motion:reduce){.oshi-rail{animation:none}}'
+        '@media (prefers-reduced-motion:reduce){.oshi-rail{animation:none}.oshi-rail.is-spinning .or-flash{animation:none}.oshi-rail.is-spinning .or-again-mark{animation:none}}'
       ].join('');
       document.head.appendChild(style);
     }
+
     var el = document.createElement('aside');
     el.className = 'oshi-rail';
     el.id = 'oshiRail';
     el.setAttribute('aria-label', label('oshi.today', "Today's oshi"));
     el.innerHTML =
       '<div class="or-head"><span class="or-label"></span><button class="or-close" type="button" aria-label="Hide">&times;</button></div>' +
-      '<a class="or-photo" href="oshi.html"><img alt=""></a>' +
+      '<button class="or-photo" type="button"><img alt=""><span class="or-flash" aria-hidden="true"></span></button>' +
       '<div class="or-body"><p class="or-name"></p><p class="or-meta"></p></div>' +
-      '<a class="or-again" href="oshi.html"><span class="or-again-text"></span><span aria-hidden="true">&nearr;</span></a>' +
+      '<button class="or-again" type="button"><span class="or-again-text"></span><span class="or-again-mark" aria-hidden="true">&#8635;</span></button>' +
       '<button class="or-close or-close-m" type="button" aria-label="Hide">&times;</button>';
-    el.querySelector('.or-label').textContent = label('oshi.today', "Today's oshi");
+
+    var photoBtn = el.querySelector('.or-photo');
     var img = el.querySelector('img');
-    var photo = pick.photo || '';
-    try {
-      var roster = (typeof members !== 'undefined') ? members : null;
-      var found = roster ? roster.find(function (member) { return member.id === pick.id; }) : null;
-      if (found && found.photo) photo = found.photo;
-    } catch (error) { /* ignore */ }
-    if (!photo) return;
-    img.src = photo;
-    img.alt = pick.name;
-    el.querySelector('.or-name').textContent = pick.name;
-    var meta = pick.file + ' \u00B7 GEN ' + pick.gen;
-    if (pick.home) meta += ' \u00B7 ' + pick.home;
-    el.querySelector('.or-meta').textContent = meta;
-    el.querySelector('.or-again-text').textContent = label('oshi.again', 'Spin again').replace(/\s*[\u2197\u2196\u2192]\s*$/, '');
+    var nameEl = el.querySelector('.or-name');
+    var metaEl = el.querySelector('.or-meta');
+    var againBtn = el.querySelector('.or-again');
+    var empty = !current;
+
+    el.querySelector('.or-label').textContent = label('oshi.today', "Today's oshi");
+    el.querySelector('.or-again-text').textContent = label('oshi.again', 'Spin again').replace(/\s*[\u2197\u2196\u2192\u21bb]\s*$/, '');
+    photoBtn.setAttribute('aria-label', label('oshi.again', 'Spin again').replace(/\s*[\u2197\u2196\u2192\u21bb]\s*$/, ''));
+
+    if (empty) {
+      photoBtn.classList.add('is-empty');
+      img.src = list[Math.floor(Math.random() * list.length)].photo;
+      img.alt = '';
+      nameEl.textContent = label('oshi.empty', "Pick today's oshi");
+      metaEl.textContent = label('oshi.emptyMeta', 'Tap to spin');
+    } else {
+      img.src = current.photo;
+      img.alt = current.name;
+      nameEl.textContent = current.name;
+      metaEl.textContent = metaOf(current);
+    }
+
+    function paint(m, blank) {
+      if (blank) {
+        photoBtn.classList.add('is-empty');
+        nameEl.textContent = label('oshi.empty', "Pick today's oshi");
+        metaEl.textContent = label('oshi.emptyMeta', 'Tap to spin');
+      } else {
+        photoBtn.classList.remove('is-empty');
+        img.src = m.photo;
+        img.alt = m.name;
+        nameEl.textContent = m.name;
+        metaEl.textContent = metaOf(m);
+      }
+    }
+
+    function settle(m) {
+      paint(m, false);
+      savePick(m);
+      el.classList.remove('is-spinning');
+      el.classList.add('is-set');
+      window.setTimeout(function () { el.classList.remove('is-set'); }, 620);
+      spinning = false;
+      againBtn.disabled = false;
+    }
+
+    function spin() {
+      if (spinning || !list.length) return;
+      spinning = true;
+      againBtn.disabled = true;
+      el.classList.add('is-spinning');
+      var finalMember = list[Math.floor(Math.random() * list.length)];
+      var pool = list.filter(function (m) { return m.id !== finalMember.id; });
+      if (!pool.length) pool = list;
+      var sequence = [];
+      for (var i = 0; i < 14; i += 1) sequence.push(pool[Math.floor(Math.random() * pool.length)]);
+      sequence.push(finalMember);
+      var total = sequence.length - 1;
+      var quiet = false;
+      try { quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (error) { /* ignore */ }
+      var duration = quiet ? 260 : 1500;
+      var started = 0;
+      var lastIndex = -1;
+      function frame(now) {
+        if (!started) started = now;
+        var progress = Math.min(1, (now - started) / duration);
+        var eased = 1 - Math.pow(1 - progress, 4);
+        var index = Math.min(total, Math.round(eased * total));
+        if (index !== lastIndex) {
+          lastIndex = index;
+          var m = sequence[index];
+          img.src = m.photo;
+          img.alt = m.name;
+          nameEl.textContent = m.name;
+          metaEl.textContent = metaOf(m);
+        }
+        if (progress < 1) window.requestAnimationFrame(frame); else settle(finalMember);
+      }
+      window.requestAnimationFrame(frame);
+    }
+
+    photoBtn.addEventListener('click', spin);
+    againBtn.addEventListener('click', spin);
+    var bodyEl = el.querySelector('.or-body');
+    bodyEl.addEventListener('click', function () {
+      try { if (window.matchMedia('(max-width:1023px)').matches) spin(); } catch (error) { spin(); }
+    });
     el.querySelectorAll('.or-close').forEach(function (btn) {
       btn.addEventListener('click', function () {
         try { window.sessionStorage.setItem(HIDE_KEY, '1'); } catch (error) { /* ignore */ }
@@ -11784,6 +11903,7 @@ if (document.readyState === 'loading') {
     });
     document.body.appendChild(el);
   }
+
   window.__klpOshiRail = { refresh: function () {
     var el = document.getElementById('oshiRail');
     if (el) el.remove();
