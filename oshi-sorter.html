@@ -7119,6 +7119,264 @@ html[data-theme="light"] .play-hero .play-back {
   border-bottom-color: rgba(79, 109, 5, 0.4);
 }
 
+/* Oshi Sorter: member picker */
+.picker-shell {
+  margin-bottom: 20px;
+  padding: 20px;
+  background: var(--paper-3);
+  border: 1px solid var(--line);
+  box-shadow: 10px 10px 0 rgba(13, 59, 39, 0.1);
+}
+.pick-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.pick-search {
+  position: relative;
+  display: block;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.pick-search svg {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  color: var(--moss);
+  pointer-events: none;
+}
+.pick-search input {
+  width: 100%;
+  padding: 11px 14px 11px 36px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--ink);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.pick-search input::placeholder { color: var(--text-faint); }
+.pick-search input:focus {
+  outline: none;
+  border-color: var(--lime);
+  box-shadow: 0 0 0 2px rgba(211, 243, 107, 0.16);
+}
+.pick-gens {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.pick-gens button,
+.pick-status button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.pick-gens button {
+  padding: 8px 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.pick-gens button.on { background: var(--lime); color: #10241a; }
+.pick-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+}
+.pick-status button {
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.pick-status button.on {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #10241a;
+}
+.pick-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 16px 0 12px;
+}
+.pick-meta p {
+  margin: 0;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.pick-actions { display: flex; gap: 16px; }
+.pick-actions button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lime-ink);
+  border-bottom: 1px solid rgba(211, 243, 107, 0.35);
+}
+.pick-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  max-height: 560px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 6px 4px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.pick-card {
+  position: relative;
+  display: block;
+  padding: 6px;
+  text-align: left;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+.pick-card:hover { transform: translateY(-2px); border-color: rgba(211, 243, 107, 0.45); }
+.pick-card.on { border-color: var(--lime); background: rgba(211, 243, 107, 0.06); }
+.pick-card .ph {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #d9d2bf;
+}
+.pick-card .ph img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.22s, filter 0.22s;
+}
+.pick-card:not(.on) .ph img { opacity: 0.5; filter: grayscale(0.8); }
+.picker-shell .pgen {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  background: var(--lime);
+  color: #10241a;
+  padding: 2px 5px;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.picker-shell .ptick {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(6, 21, 14, 0.5);
+  border: 1px solid rgba(243, 241, 227, 0.55);
+  color: #10241a;
+}
+.picker-shell .ptick svg { width: 12px; height: 12px; opacity: 0; }
+.pick-card.on .ptick { background: var(--lime); border-color: var(--lime); }
+.pick-card.on .ptick svg { opacity: 1; }
+.pick-card:not(.on) .pgen { background: rgba(243, 241, 227, 0.14); color: var(--text-dim); }
+.pick-body { display: block; padding: 8px 3px 3px; }
+.pick-body b {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.06;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.pick-card:not(.on) .pick-body b { color: var(--text-dim); }
+.pick-body span {
+  display: block;
+  margin-top: 4px;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.pick-card.on[data-cat="active"] .pick-body span { color: var(--lime-ink); }
+.sorter-empty {
+  margin: 0;
+  padding: 44px 12px;
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--text-dim);
+}
+html[data-theme="light"] .picker-shell {
+  background: rgba(255, 255, 255, 0.62);
+  border-color: rgba(16, 36, 26, 0.12);
+  box-shadow: 10px 10px 0 rgba(16, 36, 26, 0.07);
+}
+html[data-theme="light"] .pick-card {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(16, 36, 26, 0.12);
+}
+html[data-theme="light"] .pick-card.on {
+  border-color: #a8c93f;
+  background: rgba(211, 243, 107, 0.22);
+}
+html[data-theme="light"] .pick-card:not(.on) .pick-body b { color: rgba(16, 36, 26, 0.55); }
+html[data-theme="light"] .picker-shell .ptick {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(16, 36, 26, 0.28);
+}
+html[data-theme="light"] .pick-card.on .ptick { background: #a8c93f; border-color: #a8c93f; }
+html[data-theme="light"] .pick-actions button { border-bottom-color: rgba(79, 109, 5, 0.35); }
+html[data-theme="light"] .pick-search input:focus { box-shadow: 0 0 0 2px rgba(79, 109, 5, 0.14); }
+@media (max-width: 1100px) {
+  .pick-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .pick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .picker-shell { padding: 14px; box-shadow: 6px 6px 0 rgba(13, 59, 39, 0.1); }
+  .pick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    max-height: none;
+    overflow: visible;
+    padding-right: 2px;
+  }
+  .pick-search input { font-size: 0.8rem; }
+}
 /* Oshi Sorter: keep faces in frame in the square duel crops */
 .sorter-sec .duel-art img,
 .sorter-sec .sr-pod-art img,
@@ -7226,14 +7484,43 @@ html[data-theme="light"] .play-hero .play-back {
           <span class="dot" aria-hidden="true"></span><span class="num">03</span>
           <span class="rule" style="width:32px" aria-hidden="true"></span> Games &middot; Oshi Sorter
         </div>
-        <h2>Twenty members.<br><em>Your order.</em></h2>
+        <h2>Your members.<br><em>Your order.</em></h2>
         <p class="sec-copy">
-          No skips, no maybes. Every member enters a two-tap duel, and a binary sort works
-          out where they belong in your ranking. Tap the one you&rsquo;d keep.
+          Choose who&rsquo;s in play, then let every two-tap duel work out where they belong
+          in your ranking. Tap the one you&rsquo;d keep.
         </p>
       </header>
 
-      <div class="sorter-wrap reveal">
+      <div class="picker-shell reveal" id="osorterPicker">
+        <div class="pick-tools">
+          <label class="pick-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input id="pickSearch" type="search" autocomplete="off" spellcheck="false" placeholder="Search names or full names" aria-label="Search names or full names">
+          </label>
+          <div class="pick-gens" id="pickGens" role="group" aria-label="Generation">
+            <button type="button" data-gen="all" class="on" aria-pressed="true">All generations</button>
+            <button type="button" data-gen="1" aria-pressed="false">Gen 1</button>
+            <button type="button" data-gen="2" aria-pressed="false">Gen 2</button>
+          </div>
+        </div>
+        <div class="pick-status" id="pickStatus" role="group" aria-label="Status">
+          <button type="button" data-cat="all" class="on" aria-pressed="true">All statuses</button>
+          <button type="button" data-cat="active" aria-pressed="false">Active</button>
+          <button type="button" data-cat="nonactive" aria-pressed="false">Non-active</button>
+          <button type="button" data-cat="graduated" aria-pressed="false">Graduated</button>
+        </div>
+        <div class="pick-meta">
+          <p id="pickCount">26 members shown</p>
+          <div class="pick-actions">
+            <button type="button" id="pickSelectAll">Select visible</button>
+            <button type="button" id="pickClearAll">Clear visible</button>
+          </div>
+        </div>
+        <div class="pick-grid" id="pickGrid" role="group" aria-label="Members in play"></div>
+      </div>
+
+            <div class="sorter-wrap reveal">
+        <div class="sorter-empty" id="sorterEmpty" hidden>Pick at least two members above to start.</div>
         <div class="sorter-stage" id="sorterStage">
           <div class="sorter-top">
             <span>ROUND <b id="sorterRound">01</b></span>
@@ -7650,8 +7937,8 @@ const L10N = {
     'osorterPage.title': 'Your oshi, <em>ranked</em>.',
     'osorterPage.copy': 'Twenty members enter. One order comes out.',
     'osorter.kicker': 'Oshi Sorter',
-    'osorter.h2': 'Twenty members.<br><em>Your order.</em>',
-    'osorter.copy': 'No skips, no maybes. Every member enters a two-tap duel, and a binary sort works out where they belong in your ranking. Tap the one you\u2019d keep.',
+    'osorter.h2': 'Your members.<br><em>Your order.</em>',
+    'osorter.copy': 'Choose who\u2019s in play, then let every two-tap duel work out where they belong in your ranking. Tap the one you\u2019d keep.',
     'osorter.round': 'ROUND',
     'osorter.placed': 'PLACED',
     'osorter.q': 'Who wins your heart?',
@@ -7666,6 +7953,14 @@ const L10N = {
     'osorter.copied': 'Copied!',
     'osorter.gen1': '1st Gen',
     'osorter.gen2': '2nd Gen',
+    'picker.search': 'Search names or full names',
+    'picker.allGens': 'All generations',
+    'picker.allStatuses': 'All statuses',
+    'picker.nonActive': 'Non-active',
+    'picker.shown': '{n} members shown \u00b7 {s} in play',
+    'picker.selectVisible': 'Select visible',
+    'picker.clearVisible': 'Clear visible',
+    'osorter.needTwo': 'Pick at least two members above to start.',
     'live.kicker': 'Live',
     'live.state': 'On signal',
     'live.copy': 'The room is <em>quiet</em>. Statuses are logged by hand in this fan build, so the count stays at zero until KLP48 actually opens a stream.',
@@ -7907,8 +8202,8 @@ const L10N = {
     'osorterPage.title': 'Oshi anda, <em>disusun</em>.',
     'osorterPage.copy': 'Dua puluh ahli masuk. Satu susunan keluar.',
     'osorter.kicker': 'Penyusun Oshi',
-    'osorter.h2': 'Dua puluh ahli.<br><em>Susunan anda.</em>',
-    'osorter.copy': 'Tiada langkau, tiada mungkin. Setiap ahli memasuki pertandingan dua ketikan, dan isihan binari menentukan kedudukan mereka dalam ranking anda. Ketik yang anda pilih.',
+    'osorter.h2': 'Ahli pilihan anda.<br><em>Susunan anda.</em>',
+    'osorter.copy': 'Pilih siapa yang bermain, kemudian biarkan setiap pertandingan dua ketikan menentukan kedudukan mereka dalam ranking anda. Ketik yang anda pilih.',
     'osorter.round': 'PUSINGAN',
     'osorter.placed': 'DISUSUN',
     'osorter.q': 'Siapa pilihan hati anda?',
@@ -7923,6 +8218,14 @@ const L10N = {
     'osorter.copied': 'Disalin!',
     'osorter.gen1': 'Gen 1',
     'osorter.gen2': 'Gen 2',
+    'picker.search': 'Cari nama atau nama penuh',
+    'picker.allGens': 'Semua generasi',
+    'picker.allStatuses': 'Semua status',
+    'picker.nonActive': 'Tidak aktif',
+    'picker.shown': '{n} ahli dipaparkan \u00b7 {s} dipilih',
+    'picker.selectVisible': 'Pilih yang terlihat',
+    'picker.clearVisible': 'Kosongkan yang terlihat',
+    'osorter.needTwo': 'Pilih sekurang-kurangnya dua ahli di atas untuk mula.',
     'live.kicker': 'Langsung',
     'live.state': 'Isyarat aktif',
     'live.copy': 'Bilik ini <em>sunyi</em>. Status dicatat secara manual dalam binaan peminat ini, jadi kiraan kekal sifar sehingga KLP48 benar-benar membuka siaran.',
@@ -10281,10 +10584,135 @@ function initBirthdayCalendar() {
   });
 }
 
+/* ---------- Oshi sorter: member picker ---------- */
+const picker = {
+  selected: new Set(members.filter((member) => member.cat === 'active').map((member) => member.id)),
+  gen: 'all',
+  cat: 'all',
+  query: ''
+};
+
+function pickerVisible() {
+  const query = picker.query.trim().toLowerCase();
+  return members.filter((member) => {
+    if (picker.gen !== 'all' && member.gen !== picker.gen) return false;
+    if (picker.cat === 'active' && member.cat !== 'active') return false;
+    if (picker.cat === 'nonactive' && member.cat === 'active') return false;
+    if (picker.cat === 'graduated' && member.cat !== 'graduated') return false;
+    if (!query) return true;
+    return `${member.name} ${member.full || ''}`.toLowerCase().includes(query);
+  });
+}
+
+function pickStatusLabel(member) {
+  if (member.cat === 'graduated') return t('roster.grad');
+  if (member.cat === 'resigned') return t('roster.resigned');
+  return t('roster.active');
+}
+
+function pickCard(member) {
+  const on = picker.selected.has(member.id);
+  return `<button type="button" class="pick-card${on ? ' on' : ''}" data-id="${member.id}" data-cat="${member.cat}" aria-pressed="${on}" aria-label="${esc(member.name)} \u2014 ${esc(pickStatusLabel(member))}">
+    <span class="ph">
+      <img src="${member.photo}" alt="" loading="lazy" decoding="async">
+      <span class="pgen">GEN ${member.gen}</span>
+      <span class="ptick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>
+    </span>
+    <span class="pick-body"><b>${esc(member.name)}</b><span>${pickStatusLabel(member)}</span></span>
+  </button>`;
+}
+
+function renderPickGrid() {
+  const grid = $('#pickGrid');
+  if (!grid) return;
+  grid.innerHTML = pickerVisible().map(pickCard).join('');
+}
+
+function renderPickMeta() {
+  const count = $('#pickCount');
+  if (count) count.textContent = t('picker.shown', { n: pickerVisible().length, s: picker.selected.size });
+  const gens = { all: t('picker.allGens'), '1': t('roster.gen1'), '2': t('roster.gen2') };
+  $$('#pickGens button').forEach((button) => {
+    const on = button.dataset.gen === picker.gen;
+    button.textContent = gens[button.dataset.gen];
+    button.classList.toggle('on', on);
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const cats = { all: t('picker.allStatuses'), active: t('roster.active'), nonactive: t('picker.nonActive'), graduated: t('roster.grad') };
+  $$('#pickStatus button').forEach((button) => {
+    const on = button.dataset.cat === picker.cat;
+    button.textContent = cats[button.dataset.cat];
+    button.classList.toggle('on', on);
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const search = $('#pickSearch');
+  if (search) {
+    search.placeholder = t('picker.search');
+    search.setAttribute('aria-label', t('picker.search'));
+  }
+  const selectAll = $('#pickSelectAll');
+  if (selectAll) selectAll.textContent = t('picker.selectVisible');
+  const clearAll = $('#pickClearAll');
+  if (clearAll) clearAll.textContent = t('picker.clearVisible');
+}
+
+function pickChanged() {
+  renderPickGrid();
+  renderPickMeta();
+  const result = $('#sorterResult');
+  if (!result || result.hidden) startSorter();
+}
+
+function initPicker() {
+  const grid = $('#pickGrid');
+  if (!grid) return;
+  renderPickGrid();
+  renderPickMeta();
+
+  grid.addEventListener('click', (event) => {
+    const card = event.target.closest('.pick-card');
+    if (!card) return;
+    const id = card.dataset.id;
+    if (picker.selected.has(id)) picker.selected.delete(id);
+    else picker.selected.add(id);
+    pickChanged();
+  });
+
+  $('#pickSearch')?.addEventListener('input', (event) => {
+    picker.query = event.target.value || '';
+    renderPickGrid();
+    renderPickMeta();
+  });
+  $('#pickGens')?.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-gen]');
+    if (!button) return;
+    picker.gen = button.dataset.gen;
+    renderPickGrid();
+    renderPickMeta();
+  });
+  $('#pickStatus')?.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-cat]');
+    if (!button) return;
+    picker.cat = button.dataset.cat;
+    renderPickGrid();
+    renderPickMeta();
+  });
+  $('#pickSelectAll')?.addEventListener('click', () => {
+    pickerVisible().forEach((member) => picker.selected.add(member.id));
+    pickChanged();
+  });
+  $('#pickClearAll')?.addEventListener('click', () => {
+    pickerVisible().forEach((member) => picker.selected.delete(member.id));
+    pickChanged();
+  });
+
+  window.__klpPicker = { refresh: () => { renderPickGrid(); renderPickMeta(); } };
+}
+
 /* ---------- Oshi sorter ---------- */
 const sorter = { run: 0, pending: null, comparisons: 0, placed: 0, lastRanked: [] };
 
-const OSHI_POOL = members.filter((member) => member.cat === 'active');
+const poolMembers = () => members.filter((member) => picker.selected.has(member.id));
 
 function shuffle(items) {
   const copy = items.slice();
@@ -10329,7 +10757,7 @@ function askDuel(a, b, run, placed) {
   const round = $('#sorterRound');
   if (round) round.textContent = String(sorter.comparisons).padStart(2, '0');
   const progress = $('#sorterProgress');
-  if (progress) progress.textContent = `${placed} / ${OSHI_POOL.length} ${t('osorter.placed')}`;
+  if (progress) progress.textContent = `${placed} / ${poolMembers().length} ${t('osorter.placed')}`;
   sorter.placed = placed;
   return new Promise((resolve) => {
     sorter.pending = resolve;
@@ -10346,7 +10774,7 @@ function pickDuel(side) {
 async function startSorter() {
   const stage = $('#sorterStage');
   const result = $('#sorterResult');
-  if (!stage || !result || !OSHI_POOL.length) return;
+  if (!stage || !result) return;
 
   sorter.run += 1;
   const run = sorter.run;
@@ -10357,19 +10785,32 @@ async function startSorter() {
   }
   sorter.comparisons = 0;
 
+  const pool = poolMembers();
+  const empty = $('#sorterEmpty');
+  if (pool.length < 2) {
+    stage.hidden = true;
+    result.hidden = true;
+    if (empty) {
+      empty.hidden = false;
+      empty.textContent = t('osorter.needTwo');
+    }
+    return;
+  }
+  if (empty) empty.hidden = true;
+
   stage.hidden = false;
   result.hidden = true;
   const bar = $('#sorterBar');
   if (bar) bar.style.width = '0%';
   const progress = $('#sorterProgress');
-  if (progress) progress.textContent = `0 / ${OSHI_POOL.length} ${t('osorter.placed')}`;
+  if (progress) progress.textContent = `0 / ${pool.length} ${t('osorter.placed')}`;
   sorter.placed = 0;
   const round = $('#sorterRound');
   if (round) round.textContent = '01';
   const note = $('#sorterQ');
   if (note) note.textContent = t('osorter.q');
 
-  const queue = shuffle(OSHI_POOL);
+  const queue = shuffle(pool);
   const ranked = [];
 
   for (let q = 0; q < queue.length; q += 1) {
@@ -10384,9 +10825,9 @@ async function startSorter() {
       else lo = mid + 1;
     }
     ranked.splice(lo, 0, member);
-    const pct = (ranked.length / OSHI_POOL.length) * 100;
+    const pct = (ranked.length / pool.length) * 100;
     if (bar) bar.style.width = `${pct}%`;
-    if (progress) progress.textContent = `${ranked.length} / ${OSHI_POOL.length} ${t('osorter.placed')}`;
+    if (progress) progress.textContent = `${ranked.length} / ${pool.length} ${t('osorter.placed')}`;
     sorter.placed = ranked.length;
   }
 
@@ -10996,7 +11437,7 @@ function applyStatic() {
     sorterTop.innerHTML = `${t('osorter.round')} <b id="sorterRound">${round ? round.textContent : '01'}</b>`;
   }
   const sorterProgress = $('#sorterProgress');
-  if (sorterProgress) sorterProgress.textContent = `${sorter.placed} / ${OSHI_POOL.length} ${t('osorter.placed')}`;
+  if (sorterProgress) sorterProgress.textContent = `${sorter.placed} / ${poolMembers().length} ${t('osorter.placed')}`;
   const sorterQ = $('#sorterQ');
   if (sorterQ) sorterQ.textContent = t('osorter.q');
   $$('.duel-pick').forEach((pick) => { pick.innerHTML = `${t('osorter.pick')} <span class="arr">&nearr;</span>`; });
@@ -11014,6 +11455,7 @@ function applyStatic() {
   if (share) share.textContent = t('osorter.share');
   const srMeta = $('#srMeta');
   if (srMeta && sorter.lastRanked.length) srMeta.textContent = t('osorter.meta', { n: sorter.lastRanked.length, c: sorter.comparisons });
+  if (window.__klpPicker) window.__klpPicker.refresh();
 
   /* Discography */
   const discPrev = $('#discPrev');
@@ -11149,6 +11591,7 @@ function boot() {
   } else {
     initHeroVideo();
     initReel();
+    initPicker();
     initSorter();
     initLiveTabs();
     initVideos();
