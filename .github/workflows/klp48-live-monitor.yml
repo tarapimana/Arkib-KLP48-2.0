@@ -48,9 +48,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .cache/klp48-live-state.json
-          key: klp48-live-state-${{ github.run_id }}-${{ github.run_attempt }}
+          key: klp48-live-state-v2-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            klp48-live-state-
+            klp48-live-state-v2-
 
       - name: Check members and send Telegram alerts
         env:
@@ -65,4 +65,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .cache/klp48-live-state.json
-          key: klp48-live-state-${{ github.run_id }}-${{ github.run_attempt }}
+          key: klp48-live-state-v2-${{ github.run_id }}-${{ github.run_attempt }}
