@@ -1,47 +1,194 @@
 import { readFile } from "node:fs/promises";
+
 const STATE_PATH = ".cache/klp48-live-state.json";
+const CONFIG_PATH = "data/klp48-live-members.json";
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 const DRY_RUN = process.env.DRY_RUN === "true";
 const TZ = "Asia/Kuala_Lumpur";
+const UTC_OFFSET = "+08:00";
+
 function dateKey(value) {
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(value));
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date(value));
   const get = (type) => parts.find((part) => part.type === type).value;
   return get("year") + "-" + get("month") + "-" + get("day");
 }
+
 function previousDayKey() {
   const today = dateKey(new Date());
   const [year, month, day] = today.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day - 1)).toISOString().slice(0, 10);
 }
+
+function nextDayKey(key) {
+  const [year, month, day] = key.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
+}
+
 function formatTime(value) {
-  return new Intl.DateTimeFormat("en-MY", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: true }).format(new Date(value));
+  return new Intl.DateTimeFormat("en-MY", {
+    timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true
+  }).format(new Date(value));
 }
+
+function formatDuration(milliseconds) {
+  const minutes = Math.max(0, Math.round(milliseconds / 60000));
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  if (hours && remainder) return hours + "h " + remainder + "m";
+  if (hours) return hours + "h";
+  return remainder + "m";
+}
+
 async function send(message) {
-  if (DRY_RUN) { console.log("[dry-run] " + message); return; }
+  if (DRY_RUN) {
+    console.log("[dry-run] " + message);
+    return;
+  }
   if (!TOKEN || !CHAT_ID) throw new Error("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID.");
-  const response = await fetch("https://api.telegram.org/bot" + TOKEN + "/sendMessage", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: CHAT_ID, text: message, disable_web_page_preview: true }), signal: AbortSignal.timeout(15000) });
+  const response = await fetch(
+    "https://api.telegram.org/bot" + TOKEN + "/sendMessage",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        chat_id: CHAT_ID, text: message, disable_web_page_preview: true
+      }),
+      signal: AbortSignal.timeout(15000)
+    }
+  );
   const data = await response.json().catch(() => ({}));
-  if (!response.ok || !data.ok) throw new Error("Telegram delivery failed: " + (data.description ?? response.status));
+  if (!response.ok || !data.ok) {
+    throw new Error("Telegram delivery failed: " + (data.description ?? response.status));
+  }
 }
+
 async function main() {
+  if (!DRY_RUN && (!TOKEN || !CHAT_ID)) {
+    throw new Error("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID.");
+  }
+
   const target = previousDayKey();
-  let state = {};
-  try { state = JSON.parse(await readFile(STATE_PATH, "utf8")); } catch { throw new Error("LIVE state cache was not found. Run the LIVE monitor first."); }
+  const dayStart = Date.parse(target + "T00:00:00" + UTC_OFFSET);
+  const dayEnd = Date.parse(nextDayKey(target) + "T00:00:00" + UTC_OFFSET);
+  const now = Date.now();
+
+  const [stateText, configText] = await Promise.all([
+    readFile(STATE_PATH, "utf8"),
+    readFile(CONFIG_PATH, "utf8")
+  ]);
+  const state = JSON.parse(stateText);
+  const config = JSON.parse(configText);
+
+  const members = config.members
+    .filter((member) => member.platforms?.tiktok?.enabled && member.platforms.tiktok.handle)
+    .map((member) => ({
+      id: member.id,
+      name: member.name,
+      url: "https://www.tiktok.com/@" + encodeURIComponent(member.platforms.tiktok.handle)
+    }));
+
+  const memberById = new Map(members.map((member) => [member.id, member]));
   const sessions = Array.isArray(state._sessions) ? state._sessions : [];
-  const active = state._active && typeof state._active === "object" ? Object.values(state._active) : [];
-  const daySessions = [...sessions, ...active.map((session) => ({ ...session, endedAt: null }))].filter((session) => {
-    const start = dateKey(session.startedAt);
-    const end = session.endedAt ? dateKey(session.endedAt) : dateKey(new Date());
-    return start <= target && end >= target;
-  }).sort((a, b) => new Date(a.startedAt) - new Date(b.startedAt));
-  const lines = daySessions.map((session) => {
-    const start = formatTime(session.startedAt);
-    const end = session.endedAt ? formatTime(session.endedAt) : "Still LIVE at report time";
-    return "• " + session.memberName + " — TikTok\n  " + start + " – " + end + "\n  " + session.url;
-  });
-  const message = "Arkib KLP48 — Daily LIVE Summary\n" + target + " (Malaysia time)\n\n" + (lines.length ? lines.join("\n\n") : "No LIVE sessions were recorded for this day.") + "\n\nSessions are based on five-minute checks; exact start/end times may differ by up to one check interval.";
-  for (let i = 0; i < message.length; i += 3900) await send(message.slice(i, i + 3900));
-  console.log("Daily summary sent for " + target + ". Sessions: " + daySessions.length);
+  const active = state._active && typeof state._active === "object"
+    ? Object.values(state._active)
+    : [];
+
+  const overlapping = [...sessions, ...active.map((session) => ({ ...session, endedAt: null }))]
+    .map((session) => {
+      const start = Date.parse(session.startedAt);
+      const end = session.endedAt ? Date.parse(session.endedAt) : now;
+      if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
+      const clippedStart = Math.max(start, dayStart);
+      const clippedEnd = Math.min(end, dayEnd, now);
+      if (clippedEnd <= clippedStart) return null;
+      return {
+        ...session,
+        start: clippedStart,
+        end: clippedEnd,
+        durationMs: clippedEnd - clippedStart
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.start - b.start);
+
+  const byMember = new Map();
+  for (const session of overlapping) {
+    const member = memberById.get(session.memberId) ?? {
+      id: session.memberId,
+      name: session.memberName ?? "Unknown member",
+      url: session.url ?? ""
+    };
+    const record = byMember.get(member.id) ?? { member, sessions: [], durationMs: 0 };
+    record.sessions.push(session);
+    record.durationMs += session.durationMs;
+    byMember.set(member.id, record);
+  }
+
+  const wentLive = members.filter((member) => byMember.has(member.id));
+  const noRecordedLive = members.filter((member) => !byMember.has(member.id));
+  const totalDurationMs = overlapping.reduce((sum, session) => sum + session.durationMs, 0);
+
+  const lines = [
+    "Arkib KLP48 — Daily LIVE Summary",
+    target + " (Malaysia Time)",
+    "",
+    "DAILY STATISTICS",
+    "• Enabled TikTok profiles: " + members.length,
+    "• Members with recorded LIVE: " + wentLive.length,
+    "• Members with no recorded LIVE: " + noRecordedLive.length,
+    "• Total LIVE sessions: " + overlapping.length,
+    "• Combined LIVE duration: " + formatDuration(totalDurationMs),
+    "",
+    "MEMBERS WHO WENT LIVE"
+  ];
+
+  if (wentLive.length) {
+    for (const member of wentLive) {
+      const record = byMember.get(member.id);
+      lines.push(
+        "",
+        member.name + " — " + record.sessions.length + " session(s), " + formatDuration(record.durationMs),
+        member.url
+      );
+      for (const session of record.sessions) {
+        const start = formatTime(session.start);
+        const end = formatTime(session.end);
+        lines.push("  • " + start + " – " + end + " (" + formatDuration(session.durationMs) + ")");
+      }
+    }
+  } else {
+    lines.push("No LIVE sessions were recorded.");
+  }
+
+  lines.push("", "NO LIVE SESSION RECORDED");
+  if (noRecordedLive.length) {
+    for (const member of noRecordedLive) lines.push("• " + member.name + " — " + member.url);
+  } else {
+    lines.push("All enabled TikTok profiles had at least one recorded LIVE session.");
+  }
+
+  lines.push(
+    "",
+    "Note: Times and durations are estimates from periodic checks, not exact broadcast analytics. A member listed as having no recorded LIVE may have been missed if TikTok checks were unavailable."
+  );
+
+  const message = lines.join("\n");
+  for (let i = 0; i < message.length; i += 3900) {
+    await send(message.slice(i, i + 3900));
+  }
+
+  console.log(
+    "Daily summary sent for " + target +
+    ". Members LIVE: " + wentLive.length +
+    "; sessions: " + overlapping.length +
+    "; estimated duration: " + formatDuration(totalDurationMs) + "."
+  );
 }
-main().catch((error) => { console.error(error); process.exitCode = 1; });
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
