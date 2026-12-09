@@ -11267,6 +11267,7 @@ html[data-theme="light"] .pcard-go { color: var(--lime-ink); }
   margin-top: clamp(28px, 4vw, 44px);
 }
 #videoMore { min-width: 200px; justify-content: center; }
+#videoMore[hidden] { display: none; }
 #videoMore span { color: var(--lime); font-size: 0.82em; letter-spacing: 0.04em; }
 html[data-theme="light"] #videoMore span { color: var(--ink); }
 @media (max-width: 620px) {
@@ -14222,7 +14223,10 @@ function renderVideoGrid() {
   if (more) {
     const remain = list.length - shown.length;
     more.hidden = remain <= 0;
-    if (remain > 0) more.innerHTML = `${t('video.more')} <span aria-hidden="true">+${remain}</span>`;
+    more.innerHTML =
+      remain > 0
+        ? `${t('video.more')} <span aria-hidden="true">+${remain}</span>`
+        : t('video.more');
   }
 }
 
