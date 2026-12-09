@@ -4910,7 +4910,7 @@ html[data-theme="dark"] body { background: transparent; }
 html[data-theme="light"] .site-bg { display: block; }
 
 html[data-theme="light"] .hero {
-  background: linear-gradient(180deg, rgba(6, 21, 14, 0.2) 0%, rgba(6, 21, 14, 0.44) 100%);
+  background: #f7f2e4;
 }
 
 html[data-theme="light"] .play-hero {
@@ -6562,7 +6562,7 @@ html[data-theme="light"] :focus-visible { outline-color: #0d3b27; }
 
 /* Nav + dropdowns */
 html[data-theme="light"] .nav {
-  background: rgba(246, 242, 228, 0.86);
+  background: #f7f2e4;
   border-bottom-color: rgba(16, 36, 26, 0.1);
 }
 html[data-theme="light"] .menu-btn {
@@ -6719,7 +6719,6 @@ html[data-theme="light"] .modal-nav {
 }
 
 /* Keep the dark bands dark, with their own bright text + lime */
-html[data-theme="light"] .hero,
 html[data-theme="light"] .dark,
 html[data-theme="light"] .mobile-menu {
   --text: #f3f1e3;
@@ -7111,6 +7110,47 @@ a.sdate:focus-visible { outline: 2px solid var(--lime-ink); outline-offset: 4px;
 
   html[data-theme="light"] .modal-nav { background: rgba(246, 242, 228, 0.97); }
 }
+
+/* Light mode: the home hero is a cream surface, so the page no longer opens on a dark stage */
+html[data-theme="light"] .hero .hero-eyebrow::before { background: #3e6b50; }
+html[data-theme="light"] .hero .hero-eyebrow .sep { color: #3e6b50; }
+html[data-theme="light"] .hero .dotlive {
+  background: #4f6d05;
+  box-shadow: 0 0 0 0 rgba(79, 109, 5, 0.45);
+}
+html[data-theme="light"] .hero .hero-clock { background: rgba(16, 36, 26, 0.05); }
+html[data-theme="light"] .hero .btn.glass {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(16, 36, 26, 0.16);
+}
+html[data-theme="light"] .hero .btn.glass:hover {
+  background: rgba(211, 243, 107, 0.3);
+  border-color: rgba(16, 36, 26, 0.26);
+}
+html[data-theme="light"] .hero .hstat {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(16, 36, 26, 0.12);
+  box-shadow: 0 12px 26px rgba(16, 36, 26, 0.06);
+}
+html[data-theme="light"] .hero .hstat:hover,
+html[data-theme="light"] .hero .hstat:focus-visible {
+  background: #fcf9ef;
+  border-color: rgba(79, 109, 5, 0.38);
+  box-shadow: 0 16px 34px rgba(16, 36, 26, 0.12);
+}
+html[data-theme="light"] .hero .hstat.is-key {
+  background: rgba(211, 243, 107, 0.24);
+  border-color: rgba(79, 109, 5, 0.36);
+}
+html[data-theme="light"] .hero .pol { box-shadow: 0 20px 44px rgba(16, 36, 26, 0.16); }
+html[data-theme="light"] .hero .seal {
+  background: #fcf9ef;
+  border-color: rgba(16, 36, 26, 0.3);
+  box-shadow: 6px 6px 0 rgba(16, 36, 26, 0.1);
+}
+html[data-theme="light"] .hero .seal-glyph { fill: #4f6d05; }
+html[data-theme="light"] .hero .seal b { color: #4f6d05; }
+html[data-theme="light"] .hero .tape { background: rgba(211, 243, 107, 0.62); }
 
 </style>
 </head>
