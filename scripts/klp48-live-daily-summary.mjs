@@ -134,7 +134,12 @@ async function main() {
 
   const wentLive = members.filter((member) => byMember.has(member.id));
   const noRecordedLive = members.filter((member) => !byMember.has(member.id));
-  const unknownProfiles = noRecordedLive.filter((member) => state._checks?.[member.id]?.status === "unknown");
+  const loginRequiredProfiles = noRecordedLive.filter((member) =>
+    /LOGIN REQUIRED/i.test(state._checks?.[member.id]?.detail ?? "")
+  );
+  const unknownProfiles = noRecordedLive.filter((member) =>
+    state._checks?.[member.id]?.status === "unknown" && !loginRequiredProfiles.includes(member)
+  );
   const confirmedOffline = noRecordedLive.filter((member) => state._checks?.[member.id]?.status === "offline");
   const notChecked = noRecordedLive.filter((member) => !state._checks?.[member.id]);
   const totalDurationMs = overlapping.reduce((sum, session) => sum + session.durationMs, 0);
@@ -148,7 +153,8 @@ async function main() {
     "• Profiles with recorded LIVE: " + wentLive.length,
     "• Profiles with no recorded LIVE: " + noRecordedLive.length,
     "• Confirmed offline at last check: " + confirmedOffline.length,
-    "• Monitoring status unknown: " + unknownProfiles.length,
+    "• Instagram login required / status unknown: " + loginRequiredProfiles.length,
+    "• Other monitoring status unknown: " + unknownProfiles.length,
     "• No check recorded: " + notChecked.length,
     "• Total LIVE sessions: " + overlapping.length,
     "• Combined LIVE duration: " + formatDuration(totalDurationMs),
@@ -178,6 +184,12 @@ async function main() {
   if (confirmedOffline.length) {
     lines.push("CONFIRMED OFFLINE AT LAST CHECK");
     for (const member of confirmedOffline) lines.push("• " + member.name + " — " + member.platform + " — " + member.url);
+  }
+  if (loginRequiredProfiles.length) {
+    lines.push("", "INSTAGRAM LOGIN REQUIRED — STATUS UNKNOWN (NOT OFFLINE)");
+    for (const member of loginRequiredProfiles) {
+      lines.push("• " + member.name + " — Instagram public page redirected to login — " + member.url);
+    }
   }
   if (unknownProfiles.length) {
     lines.push("", "STATUS UNKNOWN — NOT CONFIRMED OFFLINE");
