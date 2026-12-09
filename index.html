@@ -7449,6 +7449,57 @@ body.intro-open { overflow: hidden; }
   outline: 2px solid var(--lime);
   outline-offset: 3px;
 }
+
+/* Intro — light theme */
+html[data-theme="light"] .intro { background: #ffffff; color: var(--ink); }
+html[data-theme="light"] .intro::before {
+  background:
+    radial-gradient(circle at 78% 16%, rgba(211, 243, 107, 0.4), transparent 44%),
+    radial-gradient(circle at 6% 94%, rgba(16, 36, 26, 0.05), transparent 46%);
+}
+html[data-theme="light"] .intro::after {
+  opacity: 0.6;
+  background: repeating-linear-gradient(0deg, rgba(16, 36, 26, 0.04) 0 1px, transparent 1px 4px);
+}
+html[data-theme="light"] .intro-bar { border-bottom-color: rgba(16, 36, 26, 0.14); }
+html[data-theme="light"] .intro-brand { color: rgba(16, 36, 26, 0.75); }
+html[data-theme="light"] .intro-brand em { color: #4f6d05; }
+html[data-theme="light"] .intro-date { color: rgba(16, 36, 26, 0.45); }
+html[data-theme="light"] .intro-skip { color: rgba(16, 36, 26, 0.6); border-bottom-color: rgba(16, 36, 26, 0.3); }
+html[data-theme="light"] .intro-skip:hover { color: #4f6d05; border-color: #4f6d05; }
+html[data-theme="light"] .intro-eyebrow { color: #4f6d05; }
+html[data-theme="light"] .intro-eyebrow i { background: #4f6d05; box-shadow: none; }
+html[data-theme="light"] .intro-headline em { color: #4f6d05; }
+html[data-theme="light"] .intro-lede { color: rgba(16, 36, 26, 0.62); }
+html[data-theme="light"] .intro-count { color: rgba(16, 36, 26, 0.5); }
+html[data-theme="light"] .intro-count b { color: var(--ink); }
+html[data-theme="light"] .intro-window {
+  background: #ffffff;
+  border-color: rgba(16, 36, 26, 0.2);
+  box-shadow: 0 30px 70px rgba(16, 36, 26, 0.14), 0 0 0 1px rgba(16, 36, 26, 0.06);
+}
+html[data-theme="light"] .intro-window::before,
+html[data-theme="light"] .intro-window::after {
+  opacity: 0.45;
+  background: repeating-linear-gradient(180deg, rgba(16, 36, 26, 0.42) 0 5px, transparent 5px 14px);
+}
+html[data-theme="light"] .intro-reel { background: var(--paper); }
+html[data-theme="light"] .intro-flash { background: #ffffff; }
+html[data-theme="light"] .intro-scanline {
+  background: linear-gradient(180deg, transparent, rgba(16, 36, 26, 0.14), transparent);
+}
+html[data-theme="light"] .intro-readout { color: rgba(16, 36, 26, 0.55); }
+html[data-theme="light"] .intro-state { color: #4f6d05; }
+html[data-theme="light"] .intro-foot { border-top-color: rgba(16, 36, 26, 0.14); }
+html[data-theme="light"] .intro-name { color: var(--ink); }
+html[data-theme="light"] .intro.is-set .intro-name { color: #4f6d05; }
+html[data-theme="light"] .intro-meta { color: rgba(16, 36, 26, 0.55); }
+html[data-theme="light"] .intro-note { color: rgba(16, 36, 26, 0.38); }
+html[data-theme="light"] .intro-enter { background: var(--lime); border-color: var(--lime); color: #10241a; }
+html[data-theme="light"] .intro-enter:hover { background: transparent; border-color: #4f6d05; color: #4f6d05; }
+html[data-theme="light"] .intro-skip:focus-visible,
+html[data-theme="light"] .intro-enter:focus-visible { outline-color: #4f6d05; }
+
 @keyframes introFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes introRise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes introViewIn { from { opacity: 0; transform: translateY(22px) rotate(-1.2deg); } to { opacity: 1; transform: none; } }
