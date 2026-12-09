@@ -78,7 +78,7 @@ async function main() {
 
   if (!TOKEN || !CHAT_ID) {
     console.log("Telegram is not configured yet. Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in GitHub Actions secrets.");
-    await writeFile(STATE_PATH, JSON.stringify(previous, null, 2) + "\\n");
+    await writeFile(STATE_PATH, JSON.stringify(previous, null, 2) + "\n");
     return;
   }
 
