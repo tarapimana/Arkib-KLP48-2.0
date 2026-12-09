@@ -4909,12 +4909,16 @@ html[data-theme="dark"] body { background: transparent; }
 /* Light mode keeps the footage: the hero band reveals it, content sits on cream */
 html[data-theme="light"] .site-bg { display: block; }
 
+html[data-theme="light"] .site-bg video {
+  filter: saturate(0.92) brightness(1.16) contrast(0.92);
+}
+
 html[data-theme="light"] .hero {
   background: linear-gradient(180deg, rgba(6, 21, 14, 0.2) 0%, rgba(6, 21, 14, 0.44) 100%);
 }
 
 html[data-theme="light"] .play-hero {
-  background: #f7f2e4;
+  background: linear-gradient(180deg, rgba(247, 242, 228, 0.9) 0%, rgba(247, 242, 228, 0.78) 100%);
 }
 
 html[data-theme="dark"] main { background: rgba(6, 21, 14, 0.4); }
@@ -6548,7 +6552,7 @@ html[data-theme="light"] body {
 /* Translucent cream, so the footage keeps moving behind the content like it does in dark mode */
 html[data-theme="light"] .sec,
 html[data-theme="light"] .play-index {
-  background: #f7f2e4;
+  background: rgba(247, 242, 228, 0.9);
 }
 
 html[data-theme="light"] .grain { opacity: 0.07; }
