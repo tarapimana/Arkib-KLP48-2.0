@@ -82,13 +82,18 @@ async function main() {
   const state = JSON.parse(stateText);
   const config = JSON.parse(configText);
 
-  const members = config.members
-    .filter((member) => member.platforms?.tiktok?.enabled && member.platforms.tiktok.handle)
-    .map((member) => ({
-      id: member.id,
-      name: member.name,
-      url: "https://www.tiktok.com/@" + encodeURIComponent(member.platforms.tiktok.handle)
-    }));
+  const members = config.members.flatMap((member) =>
+    ["tiktok", "instagram"]
+      .filter((platform) => member.platforms?.[platform]?.enabled && member.platforms[platform].handle)
+      .map((platform) => ({
+        id: member.id + ":" + platform,
+        name: member.name,
+        platform,
+        url: platform === "tiktok"
+          ? "https://www.tiktok.com/@" + encodeURIComponent(member.platforms[platform].handle)
+          : "https://www.instagram.com/" + encodeURIComponent(member.platforms[platform].handle) + "/"
+      }))
+  );
 
   const memberById = new Map(members.map((member) => [member.id, member]));
   const sessions = Array.isArray(state._sessions) ? state._sessions : [];
@@ -136,9 +141,9 @@ async function main() {
     target + " (Malaysia Time)",
     "",
     "DAILY STATISTICS",
-    "• Enabled TikTok profiles: " + members.length,
-    "• Members with recorded LIVE: " + wentLive.length,
-    "• Members with no recorded LIVE: " + noRecordedLive.length,
+    "• Enabled platform profiles: " + members.length + " (TikTok + Instagram)",
+    "• Profiles with recorded LIVE: " + wentLive.length,
+    "• Profiles with no recorded LIVE: " + noRecordedLive.length,
     "• Total LIVE sessions: " + overlapping.length,
     "• Combined LIVE duration: " + formatDuration(totalDurationMs),
     "",
@@ -150,7 +155,7 @@ async function main() {
       const record = byMember.get(member.id);
       lines.push(
         "",
-        member.name + " — " + record.sessions.length + " session(s), " + formatDuration(record.durationMs),
+        member.name + " (" + member.platform + ") — " + record.sessions.length + " session(s), " + formatDuration(record.durationMs),
         member.url
       );
       for (const session of record.sessions) {
@@ -172,7 +177,7 @@ async function main() {
 
   lines.push(
     "",
-    "Note: Times and durations are estimates from periodic checks, not exact broadcast analytics. A member listed as having no recorded LIVE may have been missed if TikTok checks were unavailable."
+    "Note: Times and durations are estimates from periodic checks, not exact platform analytics. Instagram public-page checks may return unknown because of login walls, rate limits, or access challenges. A profile listed as having no recorded LIVE may have been missed when checks were unavailable."
   );
 
   const message = lines.join("\n");
