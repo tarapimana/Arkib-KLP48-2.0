@@ -68,6 +68,14 @@ async function inspectAccount(member, platform, account) {
       .join(" | ")
       .slice(0, 420);
 
+    // Instagram may redirect public profile requests to its login page.
+    // Keep this as unknown (never offline), but label the reason clearly.
+    if (platform === "instagram" && /instagram\.com\/accounts\/login|login_required|login required|please log in|log in to continue|unsupported url: https:\/\/www\.instagram\.com\/accounts\/login/i.test(diagnostic)) {
+      const detail = "LOGIN REQUIRED — Instagram redirected the public profile request to its login page.";
+      console.log("[login-required] " + member.name + " / Instagram: public status unavailable without login.");
+      return { member, platform, url, status: "unknown", detail };
+    }
+
     // TikTok may show the same "not live" text when a CAPTCHA page blocks
     // extraction. Never classify a CAPTCHA/challenge response as offline.
     if (/captcha|challenge page|verify you are human/i.test(diagnostic)) {
