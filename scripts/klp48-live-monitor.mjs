@@ -10,7 +10,7 @@ const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 const DRY_RUN = process.env.DRY_RUN === "true";
 const TEST_TELEGRAM = process.env.TEST_TELEGRAM === "true";
-const CONCURRENCY = 8;
+const CONCURRENCY = 4;
 
 async function telegram(message) {
   if (DRY_RUN) {
@@ -49,9 +49,9 @@ async function inspectAccount(member, platform, account) {
 
   try {
     const { stdout } = await execFileAsync("yt-dlp", [
-      "--no-warnings", "--no-progress", "--no-download", "--dump-single-json",
-      "--socket-timeout", "18", "--extractor-retries", "1", "--retries", "1", url
-    ], { timeout: 25000, maxBuffer: 8 * 1024 * 1024 });
+      "--ignore-config", "--no-warnings", "--no-progress", "--no-download", "--dump-single-json",
+      "--socket-timeout", "25", "--extractor-retries", "2", "--retries", "1", url
+    ], { timeout: 40000, maxBuffer: 8 * 1024 * 1024 });
 
     const lines = stdout.trim().split(/\r?\n/).filter(Boolean);
     if (!lines.length) {
@@ -98,7 +98,7 @@ async function mapLimit(items, limit, mapper) {
     while (cursor < items.length) {
       const index = cursor++;
       output[index] = await mapper(items[index]);
-      await new Promise((resolve) => setTimeout(resolve, 250));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
     }
   });
   await Promise.all(workers);
@@ -131,6 +131,7 @@ async function main() {
   }
 
   console.log("Checking " + tasks.length + " configured member/platform profiles...");
+  console.log("TikTok checks use public profile pages only; access challenges and blocked requests remain unknown.");
   const results = await mapLimit(tasks, CONCURRENCY, ({ member, platform, account }) =>
     inspectAccount(member, platform, account)
   );
