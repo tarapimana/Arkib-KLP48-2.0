@@ -7176,6 +7176,7 @@ html[data-theme="light"] .play-hero .play-back {
       <p class="mm-side-head">Games</p>
       <a href="oshi.html">Oshi Reel</a>
       <a href="sorter.html">Song Sorter</a>
+      <a href="oshi-sorter.html">Oshi Sorter</a>
       <p class="mm-side-head">Live</p>
       <a href="live.html">Live <em>BETA</em></a>
       <p class="mm-side-head">Videos</p>
@@ -7319,6 +7320,7 @@ html[data-theme="light"] .play-hero .play-back {
           <div class="foot-group">
             <a href="oshi.html">Oshi Reel</a>
             <a href="sorter.html">Song Sorter</a>
+            <a href="oshi-sorter.html">Oshi Sorter</a>
             <a href="live.html">Live (BETA)</a>
           </div>
         </div>
@@ -7466,6 +7468,7 @@ const L10N = {
     'meta.gamesTitle': 'Games \u2014 Arkib KLP48',
     'meta.oshiTitle': 'Oshi Reel \u2014 Arkib KLP48',
     'meta.sorterTitle': 'Song Sorter \u2014 Arkib KLP48',
+    'meta.osorterTitle': 'Oshi Sorter \u2014 Arkib KLP48',
     'meta.liveTitle': 'Live \u2014 Arkib KLP48',
     'meta.videosTitle': 'Videos \u2014 Arkib KLP48',
     'play.kicker': 'Play',
@@ -7490,11 +7493,13 @@ const L10N = {
     'nav.games': 'Games',
     'nav.oshi': 'Oshi Reel',
     'nav.sorter': 'Song Sorter',
+    'nav.osorter': 'Oshi Sorter',
     'nav.live': 'Live',
     'nav.official': 'Official',
     'nav.home': 'Home',
     'games.oshiDesc': 'Spin the reel for today\u2019s oshi',
     'games.sorterDesc': 'Rank all fourteen songs',
+    'games.osorterDesc': 'Rank all twenty members',
     'mm.directory': 'KLP48 Official Directory',
     'aria.openIndex': 'Open index',
     'hero.eyebrowA': 'Fan archive',
@@ -7638,6 +7643,26 @@ const L10N = {
     'sorter.share': 'Share ranking',
     'sorter.copied': 'Copied!',
     'sorter.no1': 'Your no. 1',
+    'osorterPage.kicker': 'Games \u00b7 Oshi Sorter',
+    'osorterPage.title': 'Your oshi, <em>ranked</em>.',
+    'osorterPage.copy': 'Twenty members enter. One order comes out.',
+    'osorter.kicker': 'Oshi Sorter',
+    'osorter.h2': 'Twenty members.<br><em>Your order.</em>',
+    'osorter.copy': 'No skips, no maybes. Every member enters a two-tap duel, and a binary sort works out where they belong in your ranking. Tap the one you\u2019d keep.',
+    'osorter.round': 'ROUND',
+    'osorter.placed': 'PLACED',
+    'osorter.q': 'Who wins your heart?',
+    'osorter.pick': 'Pick this',
+    'osorter.restart': 'Shuffle & restart',
+    'osorter.hint': 'Tap a member, or press <kbd>1</kbd> / <kbd>2</kbd>',
+    'osorter.result': 'Your oshi ranking',
+    'osorter.ready': 'Your ranking is ready!',
+    'osorter.meta': '{n} members to rank \u00B7 Comparisons: {c}',
+    'osorter.again': 'Sort again',
+    'osorter.share': 'Share ranking',
+    'osorter.copied': 'Copied!',
+    'osorter.gen1': '1st Gen',
+    'osorter.gen2': '2nd Gen',
     'live.kicker': 'Live',
     'live.state': 'On signal',
     'live.copy': 'The room is <em>quiet</em>. Statuses are logged by hand in this fan build, so the count stays at zero until KLP48 actually opens a stream.',
@@ -7725,11 +7750,13 @@ const L10N = {
     'nav.games': 'Permainan',
     'nav.oshi': 'Oshi Reel',
     'nav.sorter': 'Penyusun Lagu',
+    'nav.osorter': 'Penyusun Oshi',
     'nav.live': 'Langsung',
     'nav.official': 'Rasmi',
     'nav.home': 'Utama',
     'games.oshiDesc': 'Putar gelung untuk oshi hari ini',
     'games.sorterDesc': 'Susun kesemua empat belas lagu',
+    'games.osorterDesc': 'Susun kesemua dua puluh ahli',
     'mm.directory': 'Direktori Rasmi KLP48',
     'aria.openIndex': 'Buka indeks',
     'hero.eyebrowA': 'Arkib peminat',
@@ -7873,6 +7900,26 @@ const L10N = {
     'sorter.share': 'Kongsi ranking',
     'sorter.copied': 'Disalin!',
     'sorter.no1': 'No. 1 anda',
+    'osorterPage.kicker': 'Permainan \u00b7 Penyusun Oshi',
+    'osorterPage.title': 'Oshi anda, <em>disusun</em>.',
+    'osorterPage.copy': 'Dua puluh ahli masuk. Satu susunan keluar.',
+    'osorter.kicker': 'Penyusun Oshi',
+    'osorter.h2': 'Dua puluh ahli.<br><em>Susunan anda.</em>',
+    'osorter.copy': 'Tiada langkau, tiada mungkin. Setiap ahli memasuki pertandingan dua ketikan, dan isihan binari menentukan kedudukan mereka dalam ranking anda. Ketik yang anda pilih.',
+    'osorter.round': 'PUSINGAN',
+    'osorter.placed': 'DISUSUN',
+    'osorter.q': 'Siapa pilihan hati anda?',
+    'osorter.pick': 'Pilih ini',
+    'osorter.restart': 'Kocok & mula semula',
+    'osorter.hint': 'Ketik ahli, atau tekan <kbd>1</kbd> / <kbd>2</kbd>',
+    'osorter.result': 'Ranking oshi anda',
+    'osorter.ready': 'Ranking anda sudah siap!',
+    'osorter.meta': '{n} ahli untuk disusun \u00B7 {c} perbandingan',
+    'osorter.again': 'Susun lagi',
+    'osorter.share': 'Kongsi ranking',
+    'osorter.copied': 'Disalin!',
+    'osorter.gen1': 'Gen 1',
+    'osorter.gen2': 'Gen 2',
     'live.kicker': 'Langsung',
     'live.state': 'Isyarat aktif',
     'live.copy': 'Bilik ini <em>sunyi</em>. Status dicatat secara manual dalam binaan peminat ini, jadi kiraan kekal sifar sehingga KLP48 benar-benar membuka siaran.',
@@ -10723,7 +10770,7 @@ function applyStatic() {
     const num = link.querySelector('span');
     link.innerHTML = `${num ? `<span>${num.textContent}</span>` : ''}${t(key)}`;
   });
-  const sideKeys = { 'oshi.html': 'nav.oshi', 'sorter.html': 'nav.sorter', 'live.html': 'nav.live', 'videos.html': 'video.allVideos' };
+  const sideKeys = { 'oshi.html': 'nav.oshi', 'sorter.html': 'nav.sorter', 'oshi-sorter.html': 'nav.osorter', 'live.html': 'nav.live', 'videos.html': 'video.allVideos' };
   $$('#mobileMenu .mm-side a').forEach((link) => {
     const href = link.getAttribute('href') || '';
     const key = sideKeys[href];
@@ -10819,7 +10866,7 @@ function applyStatic() {
     const playBack = $('.play-back');
     if (playBack) playBack.innerHTML = `&larr; ${t('play.back')}`;
   }
-  const hubPairs = [['#hubOshi', 'nav.oshi'], ['#hubOshiDesc', 'games.oshiDesc'], ['#hubSorter', 'nav.sorter'], ['#hubSorterDesc', 'games.sorterDesc']];
+  const hubPairs = [['#hubOshi', 'nav.oshi'], ['#hubOshiDesc', 'games.oshiDesc'], ['#hubSorter', 'nav.sorter'], ['#hubSorterDesc', 'games.sorterDesc'], ['#hubOshiSorter', 'nav.osorter'], ['#hubOshiSorterDesc', 'games.osorterDesc']];
   hubPairs.forEach(([sel, key]) => { const el = $(sel); if (el) el.textContent = t(key); });
   $$('[data-hub-open]').forEach((el) => { el.innerHTML = `${t('hub.open')} <span aria-hidden="true">&nearr;</span>`; });
 
