@@ -7381,6 +7381,61 @@ html[data-theme="light"] .pick-search input:focus { box-shadow: 0 0 0 2px rgba(7
 .sorter-sec .duel-art img,
 .sorter-sec .sr-pod-art img,
 .sorter-sec .sr-art img { object-position: center 22%; }
+/* Two-step flow: confirm bar */
+.picker-shell[hidden],
+.pick-confirm[hidden] { display: none; }
+.pick-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 16px 0 8px;
+  padding: 14px 18px;
+  background: rgba(7, 26, 17, 0.94);
+  border: 1px solid rgba(211, 243, 107, 0.22);
+  border-radius: 12px;
+  color: #f3f1e3;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+}
+.pick-confirm-info { min-width: 0; }
+.pick-confirm b {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #f3f1e3;
+}
+.pick-confirm span {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  line-height: 1.4;
+  color: rgba(243, 241, 227, 0.55);
+}
+.pick-start {
+  flex: none;
+  padding: 12px 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--lime);
+  color: #10241a;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+.pick-start:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(211, 243, 107, 0.22); }
+.pick-start:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+.sr-actions { flex-wrap: wrap; }
+@media (max-width: 520px) {
+  .pick-confirm { padding: 12px 14px; }
+  .pick-start { width: 100%; }
+}
 </style>
 </head>
 <body data-page="oshi-sorter">
@@ -7491,7 +7546,8 @@ html[data-theme="light"] .pick-search input:focus { box-shadow: 0 0 0 2px rgba(7
         </p>
       </header>
 
-      <div class="picker-shell reveal" id="osorterPicker">
+      <div class="pick-flow">
+        <div class="picker-shell reveal" id="osorterPicker">
         <div class="pick-tools">
           <label class="pick-search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
@@ -7519,7 +7575,16 @@ html[data-theme="light"] .pick-search input:focus { box-shadow: 0 0 0 2px rgba(7
         <div class="pick-grid" id="pickGrid" role="group" aria-label="Members in play"></div>
       </div>
 
-            <div class="sorter-wrap reveal">
+      <div class="pick-confirm" id="pickConfirm">
+        <div class="pick-confirm-info">
+          <b id="confirmCount">20 selected</b>
+          <span id="confirmNote">Your result only exists in this session and is not saved.</span>
+        </div>
+        <button type="button" class="pick-start" id="pickStart">Start my ranking</button>
+      </div>
+      </div>
+
+      <div class="sorter-wrap" id="sorterWrap" hidden>
         <div class="sorter-empty" id="sorterEmpty" hidden>Pick at least two members above to start.</div>
         <div class="sorter-stage" id="sorterStage">
           <div class="sorter-top">
@@ -7550,6 +7615,7 @@ html[data-theme="light"] .pick-search input:focus { box-shadow: 0 0 0 2px rgba(7
           </div>
 
           <div class="sorter-foot">
+            <button class="sorter-restart" id="sorterChange" type="button">Change selection</button>
             <button class="sorter-restart" id="sorterRestart" type="button">Shuffle &amp; restart</button>
             <span>Tap a member, or press <kbd>1</kbd> / <kbd>2</kbd></span>
           </div>
@@ -7561,6 +7627,7 @@ html[data-theme="light"] .pick-search input:focus { box-shadow: 0 0 0 2px rgba(7
           <div class="sr-toolbar">
             <p class="sr-meta" id="srMeta">20 members to rank &middot; Comparisons: 19</p>
             <div class="sr-actions">
+              <button class="sr-btn" id="sorterChange2" type="button">Change selection</button>
               <button class="sr-btn sr-btn-sort" id="sorterAgain" type="button">&orarr; Sort again</button>
               <button class="sr-btn sr-btn-share" id="sorterShare" type="button">Share ranking</button>
             </div>
@@ -7933,6 +8000,10 @@ const L10N = {
     'sorter.share': 'Share ranking',
     'sorter.copied': 'Copied!',
     'sorter.no1': 'Your no. 1',
+    'pick.start': 'Start my ranking',
+    'pick.session': 'Your result only exists in this session and is not saved.',
+    'pick.selected': '{n} selected',
+    'pick.change': 'Change selection',
     'osorterPage.kicker': 'Games \u00b7 Oshi Sorter',
     'osorterPage.title': 'Your oshi, <em>ranked</em>.',
     'osorterPage.copy': 'Twenty members enter. One order comes out.',
@@ -8198,6 +8269,10 @@ const L10N = {
     'sorter.share': 'Kongsi ranking',
     'sorter.copied': 'Disalin!',
     'sorter.no1': 'No. 1 anda',
+    'pick.start': 'Mula ranking saya',
+    'pick.session': 'Keputusan anda hanya wujud dalam sesi ini dan tidak disimpan.',
+    'pick.selected': '{n} dipilih',
+    'pick.change': 'Tukar pilihan',
     'osorterPage.kicker': 'Permainan \u00b7 Penyusun Oshi',
     'osorterPage.title': 'Oshi anda, <em>disusun</em>.',
     'osorterPage.copy': 'Dua puluh ahli masuk. Satu susunan keluar.',
@@ -10592,6 +10667,8 @@ const picker = {
   query: ''
 };
 
+let step = 'select';
+
 function pickerVisible() {
   const query = picker.query.trim().toLowerCase();
   return members.filter((member) => {
@@ -10661,8 +10738,55 @@ function renderPickMeta() {
 function pickChanged() {
   renderPickGrid();
   renderPickMeta();
-  const result = $('#sorterResult');
-  if (!result || result.hidden) startSorter();
+  updateConfirm();
+}
+
+function updateConfirm() {
+  const count = $('#confirmCount');
+  if (count) count.textContent = t('pick.selected', { n: picker.selected.size });
+  const start = $('#pickStart');
+  if (start) {
+    start.disabled = picker.selected.size < 2;
+    start.textContent = t('pick.start');
+  }
+  const note = $('#confirmNote');
+  if (note) note.textContent = t('pick.session');
+  ['#sorterChange', '#sorterChange2'].forEach((sel) => {
+    const button = $(sel);
+    if (button) button.textContent = t('pick.change');
+  });
+}
+
+function setStep(next) {
+  step = next;
+}
+
+function enterRanking() {
+  if (picker.selected.size < 2) return;
+  setStep('play');
+  const shell = $('#osorterPicker');
+  const confirm = $('#pickConfirm');
+  const wrap = $('#sorterWrap');
+  if (shell) shell.hidden = true;
+  if (confirm) confirm.hidden = true;
+  if (wrap) wrap.hidden = false;
+  startSorter();
+  const stage = $('#sorterStage');
+  if (stage) window.requestAnimationFrame(() => stage.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+}
+
+function backToSelection() {
+  setStep('select');
+  const shell = $('#osorterPicker');
+  const confirm = $('#pickConfirm');
+  const wrap = $('#sorterWrap');
+  if (wrap) wrap.hidden = true;
+  if (shell) shell.hidden = false;
+  if (confirm) confirm.hidden = false;
+  renderPickGrid();
+  renderPickMeta();
+  updateConfirm();
+  if (shell) shell.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function initPicker() {
@@ -10708,7 +10832,12 @@ function initPicker() {
     pickChanged();
   });
 
-  window.__klpPicker = { refresh: () => { renderPickGrid(); renderPickMeta(); } };
+  updateConfirm();
+  $('#pickStart')?.addEventListener('click', enterRanking);
+  $('#sorterChange')?.addEventListener('click', backToSelection);
+  $('#sorterChange2')?.addEventListener('click', backToSelection);
+
+  window.__klpPicker = { refresh: () => { renderPickGrid(); renderPickMeta(); updateConfirm(); } };
 }
 
 /* ---------- Oshi sorter ---------- */
@@ -10774,6 +10903,7 @@ function pickDuel(side) {
 }
 
 async function startSorter() {
+  if (step !== 'play') return;
   const stage = $('#sorterStage');
   const result = $('#sorterResult');
   if (!stage || !result) return;
