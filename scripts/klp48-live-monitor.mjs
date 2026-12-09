@@ -72,8 +72,13 @@ async function mapLimit(items, limit, mapper) {
 }
 
 async function main() {
+  await mkdir(path.dirname(STATE_PATH), { recursive: true });
+  let previous = {};
+  try { previous = JSON.parse(await readFile(STATE_PATH, "utf8")); } catch {}
+
   if (!TOKEN || !CHAT_ID) {
     console.log("Telegram is not configured yet. Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in GitHub Actions secrets.");
+    await writeFile(STATE_PATH, JSON.stringify(previous, null, 2) + "\\n");
     return;
   }
 
@@ -83,9 +88,6 @@ async function main() {
   }
 
   const config = JSON.parse(await readFile(CONFIG_PATH, "utf8"));
-  await mkdir(path.dirname(STATE_PATH), { recursive: true });
-  let previous = {};
-  try { previous = JSON.parse(await readFile(STATE_PATH, "utf8")); } catch {}
 
   const tasks = [];
   for (const member of config.members) {
