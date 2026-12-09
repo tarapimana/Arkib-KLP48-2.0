@@ -11745,5 +11745,111 @@ if (document.readyState === 'loading') {
 }
 
 </script>
+<!-- Oshi rail: today's pick, sticky across pages -->
+<script>
+(function () {
+  var PICK_KEY = 'klp48-oshi-pick';
+  var HIDE_KEY = 'klp48-oshi-rail-hidden';
+  var today = new Date().toISOString().slice(0, 10);
+  var page = document.body.dataset.page || '';
+
+  function readPick() {
+    try {
+      var raw = window.sessionStorage.getItem(PICK_KEY);
+      if (!raw) return null;
+      var pick = JSON.parse(raw);
+      if (!pick || !pick.name || pick.date !== today) return null;
+      return pick;
+    } catch (error) { return null; }
+  }
+  function isHidden() {
+    try { return window.sessionStorage.getItem(HIDE_KEY) === '1'; } catch (error) { return false; }
+  }
+  function label(key, fallback) {
+    try { return typeof t === 'function' ? t(key) : fallback; } catch (error) { return fallback; }
+  }
+  function mount() {
+    if (page === 'oshi' || isHidden() || document.getElementById('oshiRail')) return;
+    var pick = readPick();
+    if (!pick) return;
+    if (!document.getElementById('oshiRailStyles')) {
+      var style = document.createElement('style');
+      style.id = 'oshiRailStyles';
+      style.textContent = [
+        '.oshi-rail{position:fixed;right:16px;top:50%;transform:translateY(-50%);width:174px;z-index:930;padding:12px 13px 14px;background:rgba(7,26,17,.97);border:1px solid rgba(211,243,107,.3);box-shadow:0 24px 60px rgba(0,0,0,.45);backdrop-filter:blur(12px) saturate(1.1);color:#f3f1e3;animation:oshiRailIn .5s cubic-bezier(.2,.8,.2,1) both}',
+        '.oshi-rail::before{content:"";position:absolute;left:4px;top:12px;bottom:12px;width:5px;opacity:.45;background:repeating-linear-gradient(180deg,rgba(211,243,107,.75) 0 5px,transparent 5px 13px)}',
+        '.or-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 8px}',
+        '.or-label{font-size:7px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--lime,#d3f36b)}',
+        '.or-close{width:18px;height:18px;display:grid;place-items:center;padding:0;border:0;background:none;color:rgba(243,241,227,.55);font-size:14px;line-height:1;cursor:pointer}',
+        '.or-close:hover{color:var(--lime,#d3f36b)}',
+        '.or-close-m{display:none}',
+        '.or-photo{display:block;aspect-ratio:4/5;overflow:hidden;background:#0c281b;border:1px solid rgba(243,241,227,.16)}',
+        '.or-photo img{width:100%;height:100%;object-fit:cover;display:block}',
+        '.or-name{margin:9px 0 0;font-family:var(--font-display,serif);font-size:20px;line-height:.95;letter-spacing:-.01em;text-transform:uppercase;color:#f3f1e3}',
+        '.or-meta{margin:5px 0 0;font-size:7.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(243,241,227,.55);white-space:nowrap}',
+        '.or-again{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(243,241,227,.16);font-size:7.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--lime,#d3f36b);text-decoration:none}',
+        '.or-again:hover{color:#f3f1e3}',
+        '@keyframes oshiRailIn{from{opacity:0;transform:translateY(calc(-50% + 14px))}to{opacity:1;transform:translateY(-50%)}}',
+        '@media (max-width:1023px){',
+        '.oshi-rail{right:auto;left:12px;top:auto;bottom:14px;width:auto;max-width:min(320px,calc(100vw - 96px));transform:none;display:flex;align-items:center;gap:10px;padding:7px 9px;animation:oshiRailInMobile .4s ease both}',
+        '.oshi-rail::before{display:none}',
+        '.or-head{display:none}',
+        '.or-photo{flex:0 0 44px;width:44px;aspect-ratio:4/5;margin:0;order:0}',
+        '.or-name{margin:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;order:1}',
+        '.or-meta{margin:0;font-size:7px;order:2;white-space:nowrap}',
+        '.or-again{display:none}',
+        '.or-close{order:3;margin-left:2px;width:22px;height:22px}',
+        '.or-close-m{display:grid}',
+        '.oshi-rail .or-body{display:flex;flex-direction:column;gap:3px;min-width:0;order:1}',
+        '}',
+        '@keyframes oshiRailInMobile{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}',
+        '@media (prefers-reduced-motion:reduce){.oshi-rail{animation:none}}'
+      ].join('');
+      document.head.appendChild(style);
+    }
+    var el = document.createElement('aside');
+    el.className = 'oshi-rail';
+    el.id = 'oshiRail';
+    el.setAttribute('aria-label', label('oshi.today', "Today's oshi"));
+    el.innerHTML =
+      '<div class="or-head"><span class="or-label"></span><button class="or-close" type="button" aria-label="Hide">&times;</button></div>' +
+      '<a class="or-photo" href="oshi.html"><img alt=""></a>' +
+      '<div class="or-body"><p class="or-name"></p><p class="or-meta"></p></div>' +
+      '<a class="or-again" href="oshi.html"><span class="or-again-text"></span><span aria-hidden="true">&nearr;</span></a>' +
+      '<button class="or-close or-close-m" type="button" aria-label="Hide">&times;</button>';
+    el.querySelector('.or-label').textContent = label('oshi.today', "Today's oshi");
+    var img = el.querySelector('img');
+    var photo = pick.photo || '';
+    try {
+      var roster = (typeof members !== 'undefined') ? members : null;
+      var found = roster ? roster.find(function (member) { return member.id === pick.id; }) : null;
+      if (found && found.photo) photo = found.photo;
+    } catch (error) { /* ignore */ }
+    if (!photo) return;
+    img.src = photo;
+    img.alt = pick.name;
+    el.querySelector('.or-name').textContent = pick.name;
+    var meta = pick.file + ' \u00B7 GEN ' + pick.gen;
+    if (pick.home) meta += ' \u00B7 ' + pick.home;
+    el.querySelector('.or-meta').textContent = meta;
+    el.querySelector('.or-again-text').textContent = label('oshi.again', 'Spin again').replace(/\s*[\u2197\u2196\u2192]\s*$/, '');
+    el.querySelectorAll('.or-close').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        try { window.sessionStorage.setItem(HIDE_KEY, '1'); } catch (error) { /* ignore */ }
+        el.remove();
+      });
+    });
+    document.body.appendChild(el);
+  }
+  window.__klpOshiRail = { refresh: function () {
+    var el = document.getElementById('oshiRail');
+    if (el) el.remove();
+    mount();
+  } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+})();
+</script>
 </body>
+
 </html>
