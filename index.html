@@ -7156,9 +7156,162 @@ html[data-theme="light"] .hero .seal-glyph { fill: #4f6d05; }
 html[data-theme="light"] .hero .seal b { color: #4f6d05; }
 html[data-theme="light"] .hero .tape { background: rgba(211, 243, 107, 0.62); }
 
+/* ---------- Intro overlay (home) ---------- */
+body.intro-open { overflow: hidden; }
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px 16px;
+}
+.intro[hidden] { display: none; }
+.intro-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(211, 243, 107, 0.16), transparent 58%),
+    rgba(5, 18, 12, 0.94);
+  backdrop-filter: blur(6px);
+}
+.intro-card {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: clamp(22px, 4vw, 32px);
+  background: linear-gradient(180deg, #0a2217, #071a11);
+  border: 1px solid rgba(211, 243, 107, 0.28);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+  text-align: center;
+  color: #f3f1e3;
+  animation: introCard 0.5s cubic-bezier(.2, .8, .2, 1) both;
+}
+.intro.closing { opacity: 0; transition: opacity 0.25s ease; }
+.intro-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+.intro-kicker i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 10px rgba(211, 243, 107, 0.8);
+}
+.intro-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(27px, 5.4vw, 36px);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.intro-title em { font-style: italic; color: var(--lime); }
+.intro-copy {
+  margin: 10px auto 0;
+  max-width: 32ch;
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(243, 241, 227, 0.68);
+}
+.intro-reel { max-width: 208px; margin: 20px auto 0; }
+.intro-reel .reel-frame { padding: 20px 10px; box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.3); }
+.intro-reel .reel-caption { padding-top: 11px; margin-top: 11px; }
+.intro-reel .reel-caption .who h3 { font-size: 25px; }
+.intro-reel .reel-status b { color: #f3f1e3; }
+.intro-reel .reel-status span { display: block; }
+.intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  margin-top: 22px;
+}
+.intro-enter {
+  padding: 13px 22px;
+  border: 1px solid var(--lime);
+  border-radius: 999px;
+  background: var(--lime);
+  color: #10241a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s;
+}
+.intro-enter:hover { background: transparent; color: var(--lime); }
+.intro-skip {
+  padding: 13px 10px;
+  border: 0;
+  border-bottom: 1px solid rgba(243, 241, 227, 0.28);
+  background: none;
+  color: rgba(243, 241, 227, 0.62);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.intro-skip:hover { color: var(--lime); border-color: var(--lime); }
+.intro-enter:focus-visible, .intro-skip:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.intro-note {
+  margin: 14px 0 0;
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(243, 241, 227, 0.35);
+}
+@keyframes introCard {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-card { animation: none; }
+}
+
 </style>
 </head>
 <body data-page="home">
+<div class="intro" id="introOverlay" hidden>
+  <div class="intro-scrim" data-intro-close aria-hidden="true"></div>
+  <div class="intro-card" role="dialog" aria-modal="true" aria-labelledby="introTitle" aria-describedby="introCopy">
+    <p class="intro-kicker"><i aria-hidden="true"></i><span id="introKicker">Arkib KLP48 &middot; Oshi Reel</span></p>
+    <h2 class="intro-title" id="introTitle">Let the archive <em>choose your oshi.</em></h2>
+    <p class="intro-copy" id="introCopy">A quick spin before you browse. One oshi for today, picked by the archive itself.</p>
+    <div class="reel intro-reel">
+      <div class="reel-frame" id="introFrame">
+        <div class="reel-photo">
+          <img id="introImg" alt="" width="480" height="640" decoding="async">
+          <span class="reel-label" id="introLabel">KLP-005</span>
+        </div>
+      </div>
+      <div class="reel-caption">
+        <div class="who">
+          <h3 id="introName" aria-live="polite">Devi</h3>
+          <p id="introMeta">KLP-005 &middot; GEN 1 &middot; Denpasar</p>
+        </div>
+        <div class="reel-status"><b id="introStatusB">Today&rsquo;s oshi</b><span id="introStatusText">Reading the reel&hellip;</span></div>
+      </div>
+    </div>
+    <div class="intro-actions">
+      <button type="button" class="intro-enter" id="introEnter">Enter the archive</button>
+      <button type="button" class="intro-skip" id="introSkip">Skip</button>
+    </div>
+    <p class="intro-note" id="introNote">Shown once per visit.</p>
+  </div>
+</div>
 <div class="grain" aria-hidden="true"></div>
 
 <div class="site-bg" aria-hidden="true">
@@ -7930,6 +8083,13 @@ const L10N = {
     'oshi.reading': 'READING THE REEL',
     'oshi.moment': 'One moment\u2026',
     'oshi.again': 'SPIN AGAIN \u2197',
+    'intro.kicker': 'Arkib KLP48 \u00B7 Oshi Reel',
+    'intro.title': 'Let the archive <em>choose your oshi.</em>',
+    'intro.copy': 'A quick spin before you browse. One oshi for today, picked by the archive itself.',
+    'intro.enter': 'Enter the archive',
+    'intro.skip': 'Skip',
+    'intro.note': 'Shown once per visit.',
+    'intro.reading': 'READING THE REEL',
     'sorter.kicker': 'Song Sorter',
     'sorter.h2': 'Fourteen songs.<br><em>Your order.</em>',
     'sorter.copy': 'No playlists, no skips. Every track enters a two-tap duel, and a binary sort works out where it belongs in your ranking. Tap the one you\u2019d keep.',
@@ -8187,6 +8347,13 @@ const L10N = {
     'oshi.reading': 'MEMBACA REEL',
     'oshi.moment': 'Sebentar\u2026',
     'oshi.again': 'PUTAR LAGI \u2197',
+    'intro.kicker': 'Arkib KLP48 \u00B7 Oshi Reel',
+    'intro.title': 'Biarkan arkib <em>pilih oshi anda.</em>',
+    'intro.copy': 'Putaran pantas sebelum anda melayari. Satu oshi untuk hari ini, dipilih oleh arkib sendiri.',
+    'intro.enter': 'Masuk ke arkib',
+    'intro.skip': 'Langkau',
+    'intro.note': 'Dipaparkan sekali setiap lawatan.',
+    'intro.reading': 'MEMBACA REEL',
     'sorter.kicker': 'Penyusun Lagu',
     'sorter.h2': 'Empat belas lagu.<br><em>Susunan anda.</em>',
     'sorter.copy': 'Tiada senarai main, tiada langkau. Setiap lagu memasuki pertandingan dua ketikan, dan isihan binari menentukan kedudukannya dalam ranking anda. Ketik yang anda mahu kekalkan.',
@@ -9066,6 +9233,129 @@ function initReel() {
 
   button.addEventListener('click', spin);
   $('#reelPhoto')?.addEventListener('click', spin);
+}
+
+/* ---------- Intro overlay ---------- */
+const INTRO_SEEN_KEY = 'klp48-intro-seen';
+
+function introWanted() {
+  if (PAGE !== 'home') return false;
+  const hash = window.location.hash;
+  if (hash && hash !== '#top') return false;
+  try {
+    if (window.sessionStorage.getItem(INTRO_SEEN_KEY)) return false;
+  } catch (error) { /* storage unavailable */ }
+  return activeMembers.length > 0;
+}
+
+function initIntro() {
+  const overlay = $('#introOverlay');
+  if (!overlay || !introWanted()) return;
+
+  const frame = $('#introFrame');
+  const img = $('#introImg');
+  const label = $('#introLabel');
+  const nameEl = $('#introName');
+  const metaEl = $('#introMeta');
+  const statusB = $('#introStatusB');
+  const statusText = $('#introStatusText');
+  const enterBtn = $('#introEnter');
+  const skipBtn = $('#introSkip');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  $('#introKicker').textContent = t('intro.kicker');
+  $('#introTitle').innerHTML = t('intro.title');
+  $('#introCopy').textContent = t('intro.copy');
+  $('#introNote').textContent = t('intro.note');
+  enterBtn.textContent = t('intro.enter');
+  skipBtn.textContent = t('intro.skip');
+  statusB.textContent = t('oshi.today');
+
+  const paint = (member) => {
+    if (!member) return;
+    img.src = member.photo;
+    img.alt = `Portrait of ${member.name}`;
+    label.textContent = member.file;
+    nameEl.textContent = member.name;
+    metaEl.textContent = `${member.file} \u00B7 GEN ${member.gen} \u00B7 ${member.birthplace.split(',')[0] || 'KLP48'}`;
+  };
+
+  const pick = () => activeMembers[Math.floor(Math.random() * activeMembers.length)];
+
+  let closed = false;
+  let closeTimer = 0;
+  let spinTimer = 0;
+  let previousFocus = null;
+
+  const holdOpen = () => window.clearTimeout(closeTimer);
+
+  function close() {
+    if (closed) return;
+    closed = true;
+    window.clearTimeout(closeTimer);
+    window.clearTimeout(spinTimer);
+    try { window.sessionStorage.setItem(INTRO_SEEN_KEY, '1'); } catch (error) { /* ignore */ }
+    overlay.classList.add('closing');
+    document.body.classList.remove('intro-open');
+    window.setTimeout(() => {
+      overlay.hidden = true;
+      overlay.classList.remove('closing');
+    }, 260);
+    if (previousFocus && typeof previousFocus.focus === 'function') {
+      previousFocus.focus({ preventScroll: true });
+    }
+  }
+
+  function settle(member) {
+    paint(member);
+    frame.classList.remove('spinning');
+    statusB.textContent = t('oshi.today');
+    statusText.textContent = member.file;
+    closeTimer = window.setTimeout(close, 6000);
+  }
+
+  function spin() {
+    if (reduce) { settle(pick()); return; }
+    frame.classList.add('spinning');
+    statusB.textContent = t('intro.reading');
+    statusText.textContent = t('oshi.moment');
+    const duration = 1500;
+    let elapsed = 0;
+    let delay = 60;
+    const tick = () => {
+      if (closed) return;
+      paint(pick());
+      elapsed += delay;
+      if (elapsed >= duration) { settle(pick()); return; }
+      delay = 60 + Math.pow(elapsed / duration, 3) * 240;
+      spinTimer = window.setTimeout(tick, delay);
+    };
+    spinTimer = window.setTimeout(tick, delay);
+  }
+
+  previousFocus = document.activeElement;
+  overlay.hidden = false;
+  document.body.classList.add('intro-open');
+  paint(pick());
+  if (reduce) settle(pick()); else spin();
+  enterBtn.focus({ preventScroll: true });
+
+  enterBtn.addEventListener('click', close);
+  skipBtn.addEventListener('click', close);
+  overlay.addEventListener('pointerdown', holdOpen);
+  overlay.addEventListener('keydown', holdOpen);
+  overlay.addEventListener('click', (event) => {
+    if (event.target.dataset.introClose !== undefined || event.target === overlay) close();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (overlay.hidden) return;
+    if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+    if (event.key !== 'Tab') return;
+    const first = enterBtn;
+    const last = skipBtn;
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
 }
 
 /* ---------- Discography ---------- */
@@ -11437,6 +11727,7 @@ function boot() {
     initNews();
     initVideos();
     initStats();
+    initIntro();
   } else {
     initHeroVideo();
     initReel();
