@@ -135,6 +135,8 @@ async function main() {
   );
 
   const next = { ...previous };
+  next._sessions = Array.isArray(previous._sessions) ? previous._sessions : [];
+  next._active = previous._active && typeof previous._active === "object" ? { ...previous._active } : {};
   const alerts = [];
   for (const result of results) {
     if (result.status === "unknown") continue;
@@ -142,7 +144,19 @@ async function main() {
     const wasLive = previous[key] === true;
     const isLive = result.status === "live";
     next[key] = isLive;
-    if (isLive && !wasLive) alerts.push(result);
+    if (isLive && !wasLive) {
+      alerts.push(result);
+      next._active[key] = {
+        memberId: result.member.id,
+        memberName: result.member.name,
+        platform: result.platform,
+        url: result.url,
+        startedAt: new Date().toISOString()
+      };
+    } else if (!isLive && wasLive && next._active[key]) {
+      next._sessions.push({ ...next._active[key], endedAt: new Date().toISOString() });
+      delete next._active[key];
+    }
   }
 
   for (const alert of alerts) {
@@ -152,6 +166,8 @@ async function main() {
     console.log("[alert] " + alert.member.name + " is LIVE on " + platformName);
   }
 
+  // Keep a bounded history so the cache remains small over time.
+  next._sessions = next._sessions.slice(-2000);
   await writeFile(STATE_PATH, JSON.stringify(next, null, 2) + "\n");
   const liveCount = results.filter((item) => item.status === "live").length;
   const offlineCount = results.filter((item) => item.status === "offline").length;
