@@ -7119,6 +7119,39 @@ html[data-theme="light"] .play-hero .play-back {
   border-bottom-color: rgba(79, 109, 5, 0.4);
 }
 
+/* Light mode: the oshi reel is a cream room, not a dark stage */
+html[data-theme="light"] .roulette {
+  --text: #10241a;
+  --text-dim: rgba(16, 36, 26, 0.66);
+  --text-faint: rgba(16, 36, 26, 0.45);
+  --line: rgba(16, 36, 26, 0.18);
+  --line-soft: rgba(16, 36, 26, 0.11);
+  --lime-ink: #4f6d05;
+  background: rgba(247, 242, 228, 0.94);
+  border-top: 1px solid rgba(16, 36, 26, 0.12);
+  border-bottom: 1px solid rgba(16, 36, 26, 0.12);
+}
+html[data-theme="light"] .roulette::before { opacity: 0.45; }
+html[data-theme="light"] .roulette .kicker { color: #3e6b50; }
+html[data-theme="light"] .roulette .kicker .dot {
+  background: #4f6d05;
+  box-shadow: none;
+}
+html[data-theme="light"] .roulette .rule { background: rgba(16, 36, 26, 0.22) !important; }
+html[data-theme="light"] .roulette .reel-note::before { background: #4f6d05; }
+html[data-theme="light"] .roulette .reel-frame {
+  background: #fffdf7;
+  border-color: rgba(16, 36, 26, 0.14);
+  box-shadow: 0 20px 46px rgba(16, 36, 26, 0.12);
+}
+html[data-theme="light"] .roulette .reel-photo { background: #e6edda; }
+html[data-theme="light"] .roulette .reel-photo::after {
+  background: repeating-linear-gradient(0deg, rgba(16, 36, 26, 0.03) 0 1px, transparent 1px 4px);
+}
+html[data-theme="light"] .roulette .reel-caption { border-top-color: rgba(16, 36, 26, 0.12); }
+html[data-theme="light"] .roulette .reel-caption .who h3 { color: #4f6d05; }
+html[data-theme="light"] .roulette .spin-btn:hover:not(:disabled) { color: #4f6d05; }
+
 </style>
 </head>
 <body data-page="oshi">
