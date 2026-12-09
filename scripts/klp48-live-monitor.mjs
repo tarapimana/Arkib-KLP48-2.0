@@ -38,9 +38,8 @@ function liveUrl(platform, handle) {
 async function inspectAccount(member, platform, account) {
   const url = liveUrl(platform, account.handle);
 
-  // This monitor intentionally checks TikTok only. Other platforms are
-  // filtered before scheduling so they cannot create misleading results.
-
+  // Instagram public LIVE extraction is best-effort. Login walls, rate limits,
+  // and challenge pages are reported as unknown rather than offline.
   try {
     const { stdout } = await execFileAsync("yt-dlp", [
       "--ignore-config", "--no-warnings", "--no-progress", "--no-download", "--dump-single-json",
@@ -119,17 +118,21 @@ async function main() {
 
   const tasks = [];
   for (const member of config.members) {
-    const account = member.platforms?.tiktok;
-    if (account?.enabled && account.handle) {
-      tasks.push({ member, platform: "tiktok", account });
+    for (const platform of ["tiktok", "instagram"]) {
+      const account = member.platforms?.[platform];
+      if (account?.enabled && account.handle) {
+        tasks.push({ member, platform, account });
+      }
     }
   }
 
-  console.log("Checking " + tasks.length + " enabled TikTok profiles (TikTok-only mode)...");
+  const tiktokCount = tasks.filter((task) => task.platform === "tiktok").length;
+  const instagramCount = tasks.filter((task) => task.platform === "instagram").length;
+  console.log("Checking " + tasks.length + " enabled platform profiles (TikTok: " + tiktokCount + "; Instagram: " + instagramCount + ")...");
   if (tasks.length === 0) {
-    throw new Error("No enabled TikTok profiles found in " + CONFIG_PATH);
+    throw new Error("No enabled TikTok or Instagram profiles found in " + CONFIG_PATH);
   }
-  console.log("TikTok checks use public profile pages only; access challenges and blocked requests remain unknown.");
+  console.log("Public-page checks are best-effort. Instagram login walls, rate limits, and access challenges remain unknown.");
   const results = await mapLimit(tasks, CONCURRENCY, ({ member, platform, account }) =>
     inspectAccount(member, platform, account)
   );
@@ -147,7 +150,7 @@ async function main() {
     if (isLive && !wasLive) {
       alerts.push(result);
       next._active[key] = {
-        memberId: result.member.id,
+        memberId: result.member.id + ":" + result.platform,
         memberName: result.member.name,
         platform: result.platform,
         url: result.url,
@@ -172,7 +175,8 @@ async function main() {
   const liveCount = results.filter((item) => item.status === "live").length;
   const offlineCount = results.filter((item) => item.status === "offline").length;
   const unknownCount = results.filter((item) => item.status === "unknown").length;
-  console.log("Finished. TikTok only — Live: " + liveCount + "; offline: " + offlineCount + "; unknown: " + unknownCount + "; new alerts: " + alerts.length + ".");
+  const liveByPlatform = ["tiktok", "instagram"].map((platform) => platform + ": " + results.filter((item) => item.platform === platform && item.status === "live").length).join("; ");
+  console.log("Finished. TikTok + Instagram — Live: " + liveCount + " (" + liveByPlatform + "); offline: " + offlineCount + "; unknown: " + unknownCount + "; new alerts: " + alerts.length + ".");
 }
 
 main().catch((error) => {
