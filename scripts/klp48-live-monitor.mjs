@@ -38,14 +38,8 @@ function liveUrl(platform, handle) {
 async function inspectAccount(member, platform, account) {
   const url = liveUrl(platform, account.handle);
 
-  // yt-dlp has a TikTok LIVE extractor, but its Instagram extractors cover
-  // posts/reels/stories rather than reliable third-party LIVE status checks.
-  if (platform === "instagram") {
-    return {
-      member, platform, url, status: "unsupported",
-      detail: "Instagram third-party LIVE status is not supported by this checker."
-    };
-  }
+  // This monitor intentionally checks TikTok only. Other platforms are
+  // filtered before scheduling so they cannot create misleading results.
 
   try {
     const { stdout } = await execFileAsync("yt-dlp", [
@@ -125,12 +119,16 @@ async function main() {
 
   const tasks = [];
   for (const member of config.members) {
-    for (const [platform, account] of Object.entries(member.platforms ?? {})) {
-      if (account?.enabled && account.handle) tasks.push({ member, platform, account });
+    const account = member.platforms?.tiktok;
+    if (account?.enabled && account.handle) {
+      tasks.push({ member, platform: "tiktok", account });
     }
   }
 
-  console.log("Checking " + tasks.length + " configured member/platform profiles...");
+  console.log("Checking " + tasks.length + " enabled TikTok profiles (TikTok-only mode)...");
+  if (tasks.length === 0) {
+    throw new Error("No enabled TikTok profiles found in " + CONFIG_PATH);
+  }
   console.log("TikTok checks use public profile pages only; access challenges and blocked requests remain unknown.");
   const results = await mapLimit(tasks, CONCURRENCY, ({ member, platform, account }) =>
     inspectAccount(member, platform, account)
@@ -158,11 +156,7 @@ async function main() {
   const liveCount = results.filter((item) => item.status === "live").length;
   const offlineCount = results.filter((item) => item.status === "offline").length;
   const unknownCount = results.filter((item) => item.status === "unknown").length;
-  const unsupportedCount = results.filter((item) => item.status === "unsupported").length;
-  console.log("Finished. Live: " + liveCount + "; offline: " + offlineCount + "; unknown: " + unknownCount + "; unsupported: " + unsupportedCount + "; new alerts: " + alerts.length + ".");
-  if (unsupportedCount) {
-    console.log("Instagram LIVE checks are currently unsupported; only TikTok checks can produce LIVE alerts in this version.");
-  }
+  console.log("Finished. TikTok only — Live: " + liveCount + "; offline: " + offlineCount + "; unknown: " + unknownCount + "; new alerts: " + alerts.length + ".");
 }
 
 main().catch((error) => {
