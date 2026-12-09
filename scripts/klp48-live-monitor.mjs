@@ -74,8 +74,14 @@ async function inspectAccount(member, platform, account) {
       .join(" | ")
       .slice(0, 420);
 
-    // yt-dlp exits non-zero for an offline TikTok LIVE page. That is a
-    // normal offline result, not a platform outage.
+    // TikTok may show the same "not live" text when a CAPTCHA page blocks
+    // extraction. Never classify a CAPTCHA/challenge response as offline.
+    if (/captcha|challenge page|verify you are human/i.test(diagnostic)) {
+      console.log("[unknown] " + member.name + " / " + platform + ": access challenge: " + diagnostic);
+      return { member, platform, url, status: "unknown", detail: diagnostic };
+    }
+
+    // yt-dlp exits non-zero for an explicit offline TikTok LIVE page.
     if (/channel is not currently live|the channel is not live|not currently live/i.test(diagnostic)) {
       return { member, platform, url, status: "offline" };
     }
