@@ -7119,6 +7119,240 @@ html[data-theme="light"] .play-hero .play-back {
   border-bottom-color: rgba(79, 109, 5, 0.4);
 }
 
+/* Song Sorter: song picker */
+.picker-shell {
+  margin-bottom: 20px;
+  padding: 20px;
+  background: var(--paper-3);
+  border: 1px solid var(--line);
+  box-shadow: 10px 10px 0 rgba(13, 59, 39, 0.1);
+}
+.pick-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.pick-search {
+  position: relative;
+  display: block;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.pick-search svg {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  color: var(--moss);
+  pointer-events: none;
+}
+.pick-search input {
+  width: 100%;
+  padding: 11px 14px 11px 36px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--ink);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.pick-search input::placeholder { color: var(--text-faint); }
+.pick-search input:focus {
+  outline: none;
+  border-color: var(--lime);
+  box-shadow: 0 0 0 2px rgba(211, 243, 107, 0.16);
+}
+.pick-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-left: auto;
+}
+.pick-types button {
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.pick-types button.on {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #10241a;
+}
+.pick-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 16px 0 12px;
+}
+.pick-meta p {
+  margin: 0;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.pick-actions { display: flex; gap: 16px; }
+.pick-actions button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lime-ink);
+  border-bottom: 1px solid rgba(211, 243, 107, 0.35);
+}
+.pick-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  max-height: 560px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 6px 4px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.pick-card {
+  position: relative;
+  display: block;
+  padding: 6px;
+  text-align: left;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+.pick-card:hover { transform: translateY(-2px); border-color: rgba(211, 243, 107, 0.45); }
+.pick-card.on { border-color: var(--lime); background: rgba(211, 243, 107, 0.06); }
+.pick-card .ph {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #d9d2bf;
+}
+.pick-card .ph.no-art { background: radial-gradient(circle at 30% 18%, #2a6748, var(--forest) 72%); }
+.pick-card .ph img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.22s, filter 0.22s;
+}
+.pick-card:not(.on) .ph img { opacity: 0.5; filter: grayscale(0.8); }
+.pick-card:not(.on) .ph .duel-fallback { opacity: 0.55; }
+.pick-card .ph .duel-fallback-title b { font-size: 13px; padding: 0 10%; }
+.picker-shell .ptick {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(6, 21, 14, 0.5);
+  border: 1px solid rgba(243, 241, 227, 0.55);
+  color: #10241a;
+}
+.picker-shell .ptick svg { width: 12px; height: 12px; opacity: 0; }
+.pick-card.on .ptick { background: var(--lime); border-color: var(--lime); }
+.pick-card.on .ptick svg { opacity: 1; }
+.pick-body { display: block; padding: 8px 3px 3px; }
+.pick-body b {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+.pick-card:not(.on) .pick-body b { color: var(--text-dim); }
+.pick-body span {
+  display: block;
+  margin-top: 6px;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lime-ink);
+}
+.pick-card:not(.on) .pick-body span { color: var(--text-faint); }
+.sorter-empty {
+  margin: 0;
+  padding: 44px 12px;
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--text-dim);
+}
+html[data-theme="light"] .picker-shell {
+  background: rgba(255, 255, 255, 0.62);
+  border-color: rgba(16, 36, 26, 0.12);
+  box-shadow: 10px 10px 0 rgba(16, 36, 26, 0.07);
+}
+html[data-theme="light"] .pick-card {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(16, 36, 26, 0.12);
+}
+html[data-theme="light"] .pick-card.on {
+  border-color: #a8c93f;
+  background: rgba(211, 243, 107, 0.22);
+}
+html[data-theme="light"] .pick-card:not(.on) .pick-body b { color: rgba(16, 36, 26, 0.55); }
+html[data-theme="light"] .picker-shell .ptick {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(16, 36, 26, 0.28);
+}
+html[data-theme="light"] .pick-card.on .ptick { background: #a8c93f; border-color: #a8c93f; }
+html[data-theme="light"] .pick-actions button { border-bottom-color: rgba(79, 109, 5, 0.35); }
+html[data-theme="light"] .pick-search input:focus { box-shadow: 0 0 0 2px rgba(79, 109, 5, 0.14); }
+@media (max-width: 1100px) {
+  .pick-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .pick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pick-types { margin-left: 0; }
+}
+@media (max-width: 720px) {
+  .picker-shell { padding: 14px; box-shadow: 6px 6px 0 rgba(13, 59, 39, 0.1); }
+  .pick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    max-height: none;
+    overflow: visible;
+    padding-right: 2px;
+  }
+  .pick-search input { font-size: 0.8rem; }
+  .pick-types button { padding: 8px 11px; }
+}
 </style>
 </head>
 <body data-page="sorter">
@@ -7222,14 +7456,38 @@ html[data-theme="light"] .play-hero .play-back {
           <span class="dot" aria-hidden="true"></span><span class="num">02</span>
           <span class="rule" style="width:32px" aria-hidden="true"></span> Games &middot; Song Sorter
         </div>
-        <h2>Fourteen songs.<br><em>Your order.</em></h2>
+        <h2>Your songs.<br><em>Your order.</em></h2>
         <p class="sec-copy">
-          No playlists, no skips. Every track enters a two-tap duel, and a binary sort works
-          out where it belongs in your ranking. Tap the one you&rsquo;d keep.
+          Choose the tracks in play, then let every two-tap duel work out where they belong
+          in your ranking. Tap the one you&rsquo;d keep.
         </p>
       </header>
 
-      <div class="sorter-wrap reveal">
+      <div class="picker-shell reveal" id="songPickerShell">
+        <div class="pick-tools">
+          <label class="pick-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input id="pickSearch" type="search" autocomplete="off" spellcheck="false" placeholder="Search titles or albums" aria-label="Search titles or albums">
+          </label>
+          <div class="pick-types" id="pickTypes" role="group" aria-label="Type">
+            <button type="button" data-type="all" class="on" aria-pressed="true">All types</button>
+            <button type="button" data-type="single" aria-pressed="false">Singles</button>
+            <button type="button" data-type="ep" aria-pressed="false">EP tracks</button>
+            <button type="button" data-type="unreleased" aria-pressed="false">Unreleased songs</button>
+          </div>
+        </div>
+        <div class="pick-meta">
+          <p id="pickCount">14 songs shown</p>
+          <div class="pick-actions">
+            <button type="button" id="pickSelectAll">Select visible</button>
+            <button type="button" id="pickClearAll">Clear visible</button>
+          </div>
+        </div>
+        <div class="pick-grid pick-grid-songs" id="pickGrid" role="group" aria-label="Songs in play"></div>
+      </div>
+
+            <div class="sorter-wrap reveal">
+        <div class="sorter-empty" id="sorterEmpty" hidden>Pick at least two songs above to start.</div>
         <div class="sorter-stage" id="sorterStage">
           <div class="sorter-top">
             <span>ROUND <b id="sorterRound">01</b></span>
@@ -7628,8 +7886,8 @@ const L10N = {
     'oshi.moment': 'One moment\u2026',
     'oshi.again': 'SPIN AGAIN \u2197',
     'sorter.kicker': 'Song Sorter',
-    'sorter.h2': 'Fourteen songs.<br><em>Your order.</em>',
-    'sorter.copy': 'No playlists, no skips. Every track enters a two-tap duel, and a binary sort works out where it belongs in your ranking. Tap the one you\u2019d keep.',
+    'sorter.h2': 'Your songs.<br><em>Your order.</em>',
+    'sorter.copy': 'Choose the tracks in play, then let every two-tap duel work out where they belong in your ranking. Tap the one you\u2019d keep.',
     'sorter.round': 'ROUND',
     'sorter.placed': 'PLACED',
     'sorter.q': 'Which one wins?',
@@ -7643,6 +7901,15 @@ const L10N = {
     'sorter.share': 'Share ranking',
     'sorter.copied': 'Copied!',
     'sorter.no1': 'Your no. 1',
+    'songpick.search': 'Search titles or albums',
+    'songpick.allTypes': 'All types',
+    'songpick.singles': 'Singles',
+    'songpick.eps': 'EP tracks',
+    'songpick.unreleased': 'Unreleased songs',
+    'songpick.shown': '{n} songs shown \u00b7 {s} in play',
+    'songpick.selectVisible': 'Select visible',
+    'songpick.clearVisible': 'Clear visible',
+    'sorter.needTwo': 'Pick at least two songs above to start.',
     'osorterPage.kicker': 'Games \u00b7 Oshi Sorter',
     'osorterPage.title': 'Your oshi, <em>ranked</em>.',
     'osorterPage.copy': 'Twenty members enter. One order comes out.',
@@ -7885,8 +8152,8 @@ const L10N = {
     'oshi.moment': 'Sebentar\u2026',
     'oshi.again': 'PUTAR LAGI \u2197',
     'sorter.kicker': 'Penyusun Lagu',
-    'sorter.h2': 'Empat belas lagu.<br><em>Susunan anda.</em>',
-    'sorter.copy': 'Tiada senarai main, tiada langkau. Setiap lagu memasuki pertandingan dua ketikan, dan isihan binari menentukan kedudukannya dalam ranking anda. Ketik yang anda mahu kekalkan.',
+    'sorter.h2': 'Lagu pilihan anda.<br><em>Susunan anda.</em>',
+    'sorter.copy': 'Pilih lagu yang bermain, kemudian biarkan setiap pertandingan dua ketikan menentukan kedudukan mereka dalam ranking anda. Ketik yang anda mahu kekalkan.',
     'sorter.round': 'PUSINGAN',
     'sorter.placed': 'DISUSUN',
     'sorter.q': 'Yang mana menang?',
@@ -7900,6 +8167,15 @@ const L10N = {
     'sorter.share': 'Kongsi ranking',
     'sorter.copied': 'Disalin!',
     'sorter.no1': 'No. 1 anda',
+    'songpick.search': 'Cari tajuk atau album',
+    'songpick.allTypes': 'Semua jenis',
+    'songpick.singles': 'Single',
+    'songpick.eps': 'Lagu EP',
+    'songpick.unreleased': 'Lagu belum terbit',
+    'songpick.shown': '{n} lagu dipaparkan \u00b7 {s} dipilih',
+    'songpick.selectVisible': 'Pilih yang terlihat',
+    'songpick.clearVisible': 'Kosongkan yang terlihat',
+    'sorter.needTwo': 'Pilih sekurang-kurangnya dua lagu di atas untuk mula.',
     'osorterPage.kicker': 'Permainan \u00b7 Penyusun Oshi',
     'osorterPage.title': 'Oshi anda, <em>disusun</em>.',
     'osorterPage.copy': 'Dua puluh ahli masuk. Satu susunan keluar.',
@@ -10278,8 +10554,117 @@ function initBirthdayCalendar() {
   });
 }
 
+/* ---------- Song sorter: song picker ---------- */
+const songPicker = {
+  selected: new Set(SONGS.map((song) => song.id)),
+  type: 'all',
+  query: ''
+};
+
+function songType(song) {
+  if (song.category === 'Unreleased Song') return 'unreleased';
+  if (song.category.includes('EP')) return 'ep';
+  return 'single';
+}
+
+function songPickerVisible() {
+  const query = songPicker.query.trim().toLowerCase();
+  return SONGS.filter((song) => {
+    if (songPicker.type !== 'all' && songType(song) !== songPicker.type) return false;
+    if (!query) return true;
+    return `${song.title} ${song.category}`.toLowerCase().includes(query);
+  });
+}
+
+function pickCard(song) {
+  const on = songPicker.selected.has(song.id);
+  return `<button type="button" class="pick-card${on ? ' on' : ''}" data-id="${song.id}" aria-pressed="${on}" aria-label="${esc(song.title)} \u2014 ${esc(song.category)}">
+    <span class="ph${song.cover ? '' : ' no-art'}">
+      ${songArt(song)}
+      <span class="ptick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>
+    </span>
+    <span class="pick-body"><b>${esc(song.title)}</b><span>${esc(song.category)}</span></span>
+  </button>`;
+}
+
+function renderPickGrid() {
+  const grid = $('#pickGrid');
+  if (!grid) return;
+  grid.innerHTML = songPickerVisible().map(pickCard).join('');
+}
+
+function renderPickMeta() {
+  const count = $('#pickCount');
+  if (count) count.textContent = t('songpick.shown', { n: songPickerVisible().length, s: songPicker.selected.size });
+  const types = { all: t('songpick.allTypes'), single: t('songpick.singles'), ep: t('songpick.eps'), unreleased: t('songpick.unreleased') };
+  $$('#pickTypes button').forEach((button) => {
+    const on = button.dataset.type === songPicker.type;
+    button.textContent = types[button.dataset.type];
+    button.classList.toggle('on', on);
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const empty = $('#sorterEmpty');
+  if (empty) empty.textContent = t('sorter.needTwo');
+  const search = $('#pickSearch');
+  if (search) {
+    search.placeholder = t('songpick.search');
+    search.setAttribute('aria-label', t('songpick.search'));
+  }
+  const selectAll = $('#pickSelectAll');
+  if (selectAll) selectAll.textContent = t('songpick.selectVisible');
+  const clearAll = $('#pickClearAll');
+  if (clearAll) clearAll.textContent = t('songpick.clearVisible');
+}
+
+function pickChanged() {
+  renderPickGrid();
+  renderPickMeta();
+  const result = $('#sorterResult');
+  if (!result || result.hidden) startSorter();
+}
+
+function initSongPicker() {
+  const grid = $('#pickGrid');
+  if (!grid) return;
+  renderPickGrid();
+  renderPickMeta();
+
+  grid.addEventListener('click', (event) => {
+    const card = event.target.closest('.pick-card');
+    if (!card) return;
+    const id = card.dataset.id;
+    if (songPicker.selected.has(id)) songPicker.selected.delete(id);
+    else songPicker.selected.add(id);
+    pickChanged();
+  });
+  $('#pickSearch')?.addEventListener('input', (event) => {
+    songPicker.query = event.target.value || '';
+    renderPickGrid();
+    renderPickMeta();
+  });
+  $('#pickTypes')?.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-type]');
+    if (!button) return;
+    songPicker.type = button.dataset.type;
+    renderPickGrid();
+    renderPickMeta();
+  });
+  $('#pickSelectAll')?.addEventListener('click', () => {
+    songPickerVisible().forEach((song) => songPicker.selected.add(song.id));
+    pickChanged();
+  });
+  $('#pickClearAll')?.addEventListener('click', () => {
+    songPickerVisible().forEach((song) => songPicker.selected.delete(song.id));
+    pickChanged();
+  });
+
+  window.__klpSongPicker = { refresh: () => { renderPickGrid(); renderPickMeta(); } };
+}
+
 /* ---------- Song sorter ---------- */
 const sorter = { run: 0, pending: null, comparisons: 0, placed: 0, lastRanked: [] };
+
+const poolSongs = () => SONGS.filter((song) => songPicker.selected.has(song.id));
 
 function shuffle(items) {
   const copy = items.slice();
@@ -10316,7 +10701,7 @@ function askDuel(songA, songB, run, placed) {
   const round = $('#sorterRound');
   if (round) round.textContent = String(sorter.comparisons).padStart(2, '0');
   const progress = $('#sorterProgress');
-  if (progress) progress.textContent = `${placed} / ${SONGS.length} ${t('sorter.placed')}`;
+  if (progress) progress.textContent = `${placed} / ${poolSongs().length} ${t('sorter.placed')}`;
   sorter.placed = placed;
   return new Promise((resolve) => {
     sorter.pending = resolve;
@@ -10344,19 +10729,32 @@ async function startSorter() {
   }
   sorter.comparisons = 0;
 
+  const pool = poolSongs();
+  const empty = $('#sorterEmpty');
+  if (pool.length < 2) {
+    stage.hidden = true;
+    result.hidden = true;
+    if (empty) {
+      empty.hidden = false;
+      empty.textContent = t('sorter.needTwo');
+    }
+    return;
+  }
+  if (empty) empty.hidden = true;
+
   stage.hidden = false;
   result.hidden = true;
   const bar = $('#sorterBar');
   if (bar) bar.style.width = '0%';
   const progress = $('#sorterProgress');
-  if (progress) progress.textContent = `0 / ${SONGS.length} ${t('sorter.placed')}`;
+  if (progress) progress.textContent = `0 / ${pool.length} ${t('sorter.placed')}`;
   sorter.placed = 0;
   const round = $('#sorterRound');
   if (round) round.textContent = '01';
   const note = $('#sorterQ');
   if (note) note.textContent = t('sorter.q');
 
-  const queue = shuffle(SONGS);
+  const queue = shuffle(pool);
   const ranked = [];
 
   for (let q = 0; q < queue.length; q += 1) {
@@ -10371,9 +10769,9 @@ async function startSorter() {
       else lo = mid + 1;
     }
     ranked.splice(lo, 0, song);
-    const pct = (ranked.length / SONGS.length) * 100;
+    const pct = (ranked.length / pool.length) * 100;
     if (bar) bar.style.width = `${pct}%`;
-    if (progress) progress.textContent = `${ranked.length} / ${SONGS.length} ${t('sorter.placed')}`;
+    if (progress) progress.textContent = `${ranked.length} / ${pool.length} ${t('sorter.placed')}`;
     sorter.placed = ranked.length;
   }
 
@@ -10984,7 +11382,7 @@ function applyStatic() {
     sorterTop.innerHTML = `${t('sorter.round')} <b id="sorterRound">${round ? round.textContent : '01'}</b>`;
   }
   const sorterProgress = $('#sorterProgress');
-  if (sorterProgress) sorterProgress.textContent = `${sorter.placed} / ${SONGS.length} ${t('sorter.placed')}`;
+  if (sorterProgress) sorterProgress.textContent = `${sorter.placed} / ${poolSongs().length} ${t('sorter.placed')}`;
   const sorterQ = $('#sorterQ');
   if (sorterQ) sorterQ.textContent = t('sorter.q');
   $$('.duel-pick').forEach((pick) => { pick.innerHTML = `${t('sorter.pick')} <span class="arr">&nearr;</span>`; });
@@ -11002,6 +11400,7 @@ function applyStatic() {
   if (share) share.textContent = t('sorter.share');
   const srMeta = $('#srMeta');
   if (srMeta && sorter.lastRanked.length) srMeta.textContent = t('sorter.meta', { n: sorter.lastRanked.length, c: sorter.comparisons });
+  if (window.__klpSongPicker) window.__klpSongPicker.refresh();
 
   /* Discography */
   const discPrev = $('#discPrev');
@@ -11137,6 +11536,7 @@ function boot() {
   } else {
     initHeroVideo();
     initReel();
+    initSongPicker();
     initSorter();
     initLiveTabs();
     initVideos();

@@ -10645,6 +10645,8 @@ function renderPickMeta() {
     button.classList.toggle('on', on);
     button.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  const empty = $('#sorterEmpty');
+  if (empty) empty.textContent = t('osorter.needTwo');
   const search = $('#pickSearch');
   if (search) {
     search.placeholder = t('picker.search');
