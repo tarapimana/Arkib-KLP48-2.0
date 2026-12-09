@@ -3,6 +3,7 @@ name: KLP48 LIVE Telegram Monitor
 on:
   schedule:
     - cron: "*/5 * * * *"
+    - cron: "0 15 * * *" # Daily summary at 23:00 Malaysia time
   workflow_dispatch:
     inputs:
       test_telegram:
@@ -58,6 +59,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TEST_TELEGRAM: ${{ inputs.test_telegram }}
           DRY_RUN: ${{ inputs.dry_run }}
+          DAILY_SUMMARY: ${{ github.event.schedule == '0 15 * * *' }}
         run: node scripts/klp48-live-monitor.mjs
 
       - name: Save latest LIVE states

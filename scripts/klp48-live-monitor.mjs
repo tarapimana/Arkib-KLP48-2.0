@@ -10,6 +10,7 @@ const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 const DRY_RUN = process.env.DRY_RUN === "true";
 const TEST_TELEGRAM = process.env.TEST_TELEGRAM === "true";
+const DAILY_SUMMARY = process.env.DAILY_SUMMARY === "true";
 const CONCURRENCY = 4;
 
 async function telegram(message) {
@@ -135,6 +136,8 @@ async function main() {
   );
 
   const next = { ...previous };
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const daily = previous.__daily?.date === today ? { ...previous.__daily, starts: { ...(previous.__daily.starts ?? {}) } } : { date: today, starts: {} };
   const alerts = [];
   for (const result of results) {
     if (result.status === "unknown") continue;
@@ -142,7 +145,10 @@ async function main() {
     const wasLive = previous[key] === true;
     const isLive = result.status === "live";
     next[key] = isLive;
-    if (isLive && !wasLive) alerts.push(result);
+    if (isLive && !wasLive) {
+      alerts.push(result);
+      daily.starts[result.member.id] = { name: result.member.name, count: (daily.starts[result.member.id]?.count ?? 0) + 1 };
+    }
   }
 
   for (const alert of alerts) {
@@ -150,6 +156,25 @@ async function main() {
     const message = "LIVE: " + alert.member.name + " is LIVE on " + platformName + "!\n\n" + alert.url + "\n\nArkib KLP48 LIVE Monitor";
     await telegram(message);
     console.log("[alert] " + alert.member.name + " is LIVE on " + platformName);
+  }
+
+  next.__daily = daily;
+
+  if (DAILY_SUMMARY) {
+    const currentlyLive = results.filter((item) => item.status === "live");
+    const starts = Object.values(daily.starts);
+    const startLines = starts.length
+      ? starts.map((item) => "• " + item.name + ": " + item.count + " detected LIVE session(s)").join("\n")
+      : "No new LIVE sessions were detected today.";
+    const message = "Arkib KLP48 — Daily TikTok LIVE Summary\n" +
+      today + " (Malaysia time)\n\n" +
+      "Profiles checked: " + results.length + "\n" +
+      "Currently LIVE: " + currentlyLive.length + "\n" +
+      "Offline: " + results.filter((item) => item.status === "offline").length + "\n" +
+      "Unknown: " + results.filter((item) => item.status === "unknown").length + "\n\n" +
+      "LIVE sessions detected today:\n" + startLines;
+    await telegram(message);
+    console.log("[summary] Daily Telegram summary sent.");
   }
 
   await writeFile(STATE_PATH, JSON.stringify(next, null, 2) + "\n");
