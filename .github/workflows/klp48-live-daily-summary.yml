@@ -1,0 +1,48 @@
+name: KLP48 Daily LIVE Summary
+
+on:
+  schedule:
+    # 12:00 AM Malaysia Time (UTC+8) = 4:00 PM UTC on the previous day.
+    - cron: "0 16 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Log the summary without sending it to Telegram"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: klp48-live-daily-summary
+  cancel-in-progress: false
+
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Restore latest LIVE activity history
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/klp48-live-state.json
+          key: klp48-live-state-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            klp48-live-state-v2-
+
+      - name: Send daily Telegram summary
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: node scripts/klp48-live-daily-summary.mjs
