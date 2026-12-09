@@ -7507,7 +7507,7 @@ body.intro-open { overflow: hidden; }
         <p class="intro-eyebrow"><i aria-hidden="true"></i><span id="introKicker">One spin before you enter</span></p>
         <h2 class="intro-headline" id="introTitle">The archive<br>picks <em>one</em><br>oshi.</h2>
         <p class="intro-lede" id="introCopy">No polls. No promises. Just today&rsquo;s bias, decided by the shelf.</p>
-        <p class="intro-count"><b id="introCount">26</b><span id="introOnFile">members on file</span></p>
+        <p class="intro-count"><b id="introCount">20</b><span id="introOnFile">active members on file</span></p>
       </div>
 
       <div class="intro-view">
@@ -8314,7 +8314,7 @@ const L10N = {
     'intro.enter': 'Enter the archive',
     'intro.skip': 'Skip',
     'intro.note': 'Shown once per visit \u00B7 nothing saved',
-    'intro.onFile': 'members on file',
+    'intro.onFile': 'active members on file',
     'intro.scanning': 'Scanning the shelf\u2026',
     'intro.developed': 'Developed',
     'intro.stamp': 'Today\u2019s oshi',
@@ -8581,7 +8581,7 @@ const L10N = {
     'intro.enter': 'Masuk ke arkib',
     'intro.skip': 'Langkau',
     'intro.note': 'Dipaparkan sekali setiap lawatan \u00B7 tiada disimpan',
-    'intro.onFile': 'anggota dalam fail',
+    'intro.onFile': 'anggota aktif dalam fail',
     'intro.scanning': 'Menyelongkar rak\u2026',
     'intro.developed': 'Siap',
     'intro.stamp': 'Oshi hari ini',
@@ -9503,7 +9503,7 @@ function initIntro() {
   $('#introKicker').textContent = t('intro.kicker');
   $('#introTitle').innerHTML = t('intro.title');
   $('#introCopy').textContent = t('intro.copy');
-  $('#introCount').textContent = String(members.length);
+  $('#introCount').textContent = String(activeMembers.length);
   $('#introOnFile').textContent = t('intro.onFile');
   $('#introNote').textContent = t('intro.note');
   enterBtn.querySelector('span').textContent = t('intro.enter');
