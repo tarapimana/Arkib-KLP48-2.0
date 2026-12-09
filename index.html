@@ -9575,16 +9575,12 @@ function initReel() {
 }
 
 /* ---------- Intro overlay ---------- */
-const INTRO_SEEN_KEY = 'klp48-intro-seen';
 const INTRO_MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
 function introWanted() {
   if (PAGE !== 'home') return false;
   const hash = window.location.hash;
   if (hash && hash !== '#top') return false;
-  try {
-    if (window.sessionStorage.getItem(INTRO_SEEN_KEY)) return false;
-  } catch (error) { /* storage unavailable */ }
   return activeMembers.length > 0;
 }
 
@@ -9656,7 +9652,6 @@ function initIntro() {
     window.clearTimeout(closeTimer);
     window.clearTimeout(startTimer);
     cancelAnimationFrame(raf);
-    try { window.sessionStorage.setItem(INTRO_SEEN_KEY, '1'); } catch (error) { /* ignore */ }
     overlay.classList.add('closing');
     document.body.classList.remove('intro-open');
     window.setTimeout(() => {
