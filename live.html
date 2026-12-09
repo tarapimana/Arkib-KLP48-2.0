@@ -7119,6 +7119,65 @@ html[data-theme="light"] .play-hero .play-back {
   border-bottom-color: rgba(79, 109, 5, 0.4);
 }
 
+/* Light mode: the live desk is a cream room, not a dark stage */
+html[data-theme="light"] .live-sec {
+  --text: #10241a;
+  --text-dim: rgba(16, 36, 26, 0.66);
+  --text-faint: rgba(16, 36, 26, 0.45);
+  --line: rgba(16, 36, 26, 0.18);
+  --line-soft: rgba(16, 36, 26, 0.11);
+  --lime-ink: #4f6d05;
+  background: rgba(247, 242, 228, 0.94);
+  border-top: 1px solid rgba(16, 36, 26, 0.12);
+  border-bottom: 1px solid rgba(16, 36, 26, 0.12);
+}
+html[data-theme="light"] .live-sec::before { opacity: 0.5; }
+html[data-theme="light"] .live-sec .kicker .dot {
+  background: #4f6d05;
+  box-shadow: none;
+}
+html[data-theme="light"] .live-sec .rule { background: rgba(16, 36, 26, 0.22) !important; }
+html[data-theme="light"] .live-sec .signal {
+  border-color: rgba(16, 36, 26, 0.14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.62));
+  box-shadow: 0 20px 46px rgba(16, 36, 26, 0.1);
+}
+html[data-theme="light"] .live-sec .signal-top { border-bottom-color: rgba(16, 36, 26, 0.12); }
+html[data-theme="light"] .live-sec .signal-tabs {
+  border-color: rgba(16, 36, 26, 0.16);
+  background: rgba(16, 36, 26, 0.05);
+}
+html[data-theme="light"] .live-sec .signal-tab { color: rgba(16, 36, 26, 0.55); }
+html[data-theme="light"] .live-sec .signal-tab:hover { color: #10241a; }
+html[data-theme="light"] .live-sec .signal-tab.on { background: var(--lime); color: #08180f; }
+html[data-theme="light"] .live-sec .signal-dot {
+  background: #4f6d05;
+  box-shadow: 0 0 0 3px rgba(79, 109, 5, 0.14);
+}
+html[data-theme="light"] .live-sec .signal-title i { color: rgba(16, 36, 26, 0.28); }
+html[data-theme="light"] .live-sec .signal-title b { color: #4f6d05; }
+html[data-theme="light"] .live-sec .signal-copy em { color: #4f6d05; }
+html[data-theme="light"] .live-sec .signal-stage {
+  border-color: rgba(16, 36, 26, 0.14);
+  background:
+    radial-gradient(58% 90% at 50% 0%, rgba(79, 109, 5, 0.07), transparent 70%),
+    rgba(255, 255, 255, 0.55);
+}
+html[data-theme="light"] .live-sec .signal-stage::after {
+  background: repeating-linear-gradient(180deg, rgba(16, 36, 26, 0.022) 0 1px, transparent 1px 6px);
+}
+html[data-theme="light"] .live-sec .sb-ring { border-color: rgba(79, 109, 5, 0.28); }
+html[data-theme="light"] .live-sec .sb-core {
+  color: #4f6d05;
+  background: rgba(79, 109, 5, 0.08);
+  border-color: rgba(79, 109, 5, 0.35);
+  box-shadow: 0 0 24px rgba(79, 109, 5, 0.12);
+}
+html[data-theme="light"] .live-sec .signal-manual {
+  border-left-color: rgba(16, 36, 26, 0.16);
+  color: #4f6d05;
+}
+
 </style>
 </head>
 <body data-page="live">
