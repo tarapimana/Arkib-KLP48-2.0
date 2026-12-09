@@ -10,7 +10,8 @@ const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 const DRY_RUN = process.env.DRY_RUN === "true";
 const TEST_TELEGRAM = process.env.TEST_TELEGRAM === "true";
-const CONCURRENCY = 4;
+const CONCURRENCY = 2;
+const INSTAGRAM_CHECK_INTERVAL_MS = 30 * 60 * 1000;
 
 async function telegram(message) {
   if (DRY_RUN) {
@@ -117,6 +118,8 @@ async function main() {
   const config = JSON.parse(await readFile(CONFIG_PATH, "utf8"));
 
   const tasks = [];
+  const previousChecks = previous._checks && typeof previous._checks === "object" ? previous._checks : {};
+  const now = Date.now();
   for (const member of config.members) {
     for (const platform of ["tiktok", "instagram"]) {
       const account = member.platforms?.[platform];
@@ -133,15 +136,28 @@ async function main() {
     throw new Error("No enabled TikTok or Instagram profiles found in " + CONFIG_PATH);
   }
   console.log("Public-page checks are best-effort. Instagram login walls, rate limits, and access challenges remain unknown.");
-  const results = await mapLimit(tasks, CONCURRENCY, ({ member, platform, account }) =>
-    inspectAccount(member, platform, account)
-  );
+  const results = await mapLimit(tasks, CONCURRENCY, async ({ member, platform, account }) => {
+    const key = member.id + ":" + platform;
+    const last = previousChecks[key];
+    if (platform === "instagram" && last?.checkedAt && now - Date.parse(last.checkedAt) < INSTAGRAM_CHECK_INTERVAL_MS) {
+      return { member, platform, url: liveUrl(platform, account.handle), status: last.status ?? "unknown", detail: last.detail, skipped: true };
+    }
+    return inspectAccount(member, platform, account);
+  });
 
   const next = { ...previous };
   next._sessions = Array.isArray(previous._sessions) ? previous._sessions : [];
   next._active = previous._active && typeof previous._active === "object" ? { ...previous._active } : {};
   const alerts = [];
+  next._checks = { ...previousChecks };
   for (const result of results) {
+    if (!result.skipped) {
+      next._checks[result.member.id + ":" + result.platform] = {
+        status: result.status,
+        checkedAt: new Date().toISOString(),
+        ...(result.detail ? { detail: result.detail } : {})
+      };
+    }
     if (result.status === "unknown") continue;
     const key = result.member.id + ":" + result.platform;
     const wasLive = previous[key] === true;
@@ -171,6 +187,7 @@ async function main() {
 
   // Keep a bounded history so the cache remains small over time.
   next._sessions = next._sessions.slice(-2000);
+  next._checks = Object.fromEntries(Object.entries(next._checks).slice(-100));
   await writeFile(STATE_PATH, JSON.stringify(next, null, 2) + "\n");
   const liveCount = results.filter((item) => item.status === "live").length;
   const offlineCount = results.filter((item) => item.status === "offline").length;
