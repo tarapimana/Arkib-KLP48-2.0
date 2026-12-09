@@ -134,6 +134,9 @@ async function main() {
 
   const wentLive = members.filter((member) => byMember.has(member.id));
   const noRecordedLive = members.filter((member) => !byMember.has(member.id));
+  const unknownProfiles = noRecordedLive.filter((member) => state._checks?.[member.id]?.status === "unknown");
+  const confirmedOffline = noRecordedLive.filter((member) => state._checks?.[member.id]?.status === "offline");
+  const notChecked = noRecordedLive.filter((member) => !state._checks?.[member.id]);
   const totalDurationMs = overlapping.reduce((sum, session) => sum + session.durationMs, 0);
 
   const lines = [
@@ -144,6 +147,9 @@ async function main() {
     "• Enabled platform profiles: " + members.length + " (TikTok + Instagram)",
     "• Profiles with recorded LIVE: " + wentLive.length,
     "• Profiles with no recorded LIVE: " + noRecordedLive.length,
+    "• Confirmed offline at last check: " + confirmedOffline.length,
+    "• Monitoring status unknown: " + unknownProfiles.length,
+    "• No check recorded: " + notChecked.length,
     "• Total LIVE sessions: " + overlapping.length,
     "• Combined LIVE duration: " + formatDuration(totalDurationMs),
     "",
@@ -169,15 +175,26 @@ async function main() {
   }
 
   lines.push("", "NO LIVE SESSION RECORDED");
-  if (noRecordedLive.length) {
-    for (const member of noRecordedLive) lines.push("• " + member.name + " — " + member.url);
-  } else {
-    lines.push("All enabled TikTok profiles had at least one recorded LIVE session.");
+  if (confirmedOffline.length) {
+    lines.push("CONFIRMED OFFLINE AT LAST CHECK");
+    for (const member of confirmedOffline) lines.push("• " + member.name + " — " + member.platform + " — " + member.url);
   }
+  if (unknownProfiles.length) {
+    lines.push("", "STATUS UNKNOWN — NOT CONFIRMED OFFLINE");
+    for (const member of unknownProfiles) {
+      const detail = state._checks?.[member.id]?.detail;
+      lines.push("• " + member.name + " — " + member.platform + (detail ? " — " + String(detail).slice(0, 120) : "") + " — " + member.url);
+    }
+  }
+  if (notChecked.length) {
+    lines.push("", "NO CHECK RECORDED");
+    for (const member of notChecked) lines.push("• " + member.name + " — " + member.platform + " — " + member.url);
+  }
+  if (!noRecordedLive.length) lines.push("All enabled profiles had at least one recorded LIVE session.");
 
   lines.push(
     "",
-    "Note: Times and durations are estimates from periodic checks, not exact platform analytics. Instagram public-page checks may return unknown because of login walls, rate limits, or access challenges. A profile listed as having no recorded LIVE may have been missed when checks were unavailable."
+    "Note: Times and durations are estimates from periodic checks, not exact platform analytics. Instagram public-page checks may return unknown because of login walls, rate limits, or access challenges. Instagram is checked at most once every 30 minutes to reduce rate limiting. Unknown means the platform could not be checked and must not be interpreted as offline."
   );
 
   const message = lines.join("\n");
