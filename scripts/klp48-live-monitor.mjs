@@ -37,12 +37,26 @@ function liveUrl(platform, handle) {
 
 async function inspectAccount(member, platform, account) {
   const url = liveUrl(platform, account.handle);
+
+  // yt-dlp has a TikTok LIVE extractor, but its Instagram extractors cover
+  // posts/reels/stories rather than reliable third-party LIVE status checks.
+  if (platform === "instagram") {
+    return {
+      member, platform, url, status: "unsupported",
+      detail: "Instagram third-party LIVE status is not supported by this checker."
+    };
+  }
+
   try {
     const { stdout } = await execFileAsync("yt-dlp", [
       "--no-warnings", "--no-progress", "--no-download", "--dump-single-json",
       "--socket-timeout", "18", "--extractor-retries", "1", "--retries", "1", url
     ], { timeout: 25000, maxBuffer: 8 * 1024 * 1024 });
+
     const lines = stdout.trim().split(/\r?\n/).filter(Boolean);
+    if (!lines.length) {
+      return { member, platform, url, status: "unknown", detail: "Extractor returned no JSON output." };
+    }
     const info = JSON.parse(lines.at(-1));
     const status = info.is_live === true || info.live_status === "is_live"
       ? "live"
@@ -51,9 +65,23 @@ async function inspectAccount(member, platform, account) {
         : "unknown";
     return { member, platform, url, status };
   } catch (error) {
-    const detail = error?.killed ? "timed out" : (error?.message ?? "extractor error").split("\n")[0].slice(0, 180);
-    console.log("[unknown] " + member.name + " / " + platform + ": " + detail);
-    return { member, platform, url, status: "unknown" };
+    const diagnostic = String(error?.stderr || error?.message || "Unknown extractor error")
+      .replace(/\u001b\[[0-9;]*m/g, "")
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .slice(-3)
+      .join(" | ")
+      .slice(0, 420);
+
+    // yt-dlp exits non-zero for an offline TikTok LIVE page. That is a
+    // normal offline result, not a platform outage.
+    if (/channel is not currently live|the channel is not live|not currently live/i.test(diagnostic)) {
+      return { member, platform, url, status: "offline" };
+    }
+
+    console.log("[unknown] " + member.name + " / " + platform + ": " + diagnostic);
+    return { member, platform, url, status: "unknown", detail: diagnostic };
   }
 }
 
@@ -96,7 +124,7 @@ async function main() {
     }
   }
 
-  console.log("Checking " + tasks.length + " member/platform profiles...");
+  console.log("Checking " + tasks.length + " configured member/platform profiles...");
   const results = await mapLimit(tasks, CONCURRENCY, ({ member, platform, account }) =>
     inspectAccount(member, platform, account)
   );
@@ -121,8 +149,13 @@ async function main() {
 
   await writeFile(STATE_PATH, JSON.stringify(next, null, 2) + "\n");
   const liveCount = results.filter((item) => item.status === "live").length;
+  const offlineCount = results.filter((item) => item.status === "offline").length;
   const unknownCount = results.filter((item) => item.status === "unknown").length;
-  console.log("Finished. Live profiles: " + liveCount + "; unknown checks: " + unknownCount + "; new alerts: " + alerts.length + ".");
+  const unsupportedCount = results.filter((item) => item.status === "unsupported").length;
+  console.log("Finished. Live: " + liveCount + "; offline: " + offlineCount + "; unknown: " + unknownCount + "; unsupported: " + unsupportedCount + "; new alerts: " + alerts.length + ".");
+  if (unsupportedCount) {
+    console.log("Instagram LIVE checks are currently unsupported; only TikTok checks can produce LIVE alerts in this version.");
+  }
 }
 
 main().catch((error) => {
