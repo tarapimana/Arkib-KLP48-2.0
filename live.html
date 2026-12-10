@@ -11669,7 +11669,7 @@ html[data-theme="light"] .live-sec .signal-manual {
             </span>
           </div>
           <p class="signal-empty" id="liveEmpty">No verified active live streams at this moment.</p>
-          <p class="signal-meta"><span id="liveLast">Latest upload &middot; &mdash;</span><span class="signal-manual" id="liveManual">Updated by hand</span></p>
+          <p class="signal-meta"><span id="liveLast">Latest upload &middot; &mdash;</span></p>
         </div>
       </div>
     </div>
@@ -12067,7 +12067,6 @@ const L10N = {
     'live.copy': 'The room is <em>quiet</em>. Statuses are logged by hand in this fan build, so the count stays at zero until KLP48 actually opens a stream.',
     'live.empty': 'No verified active live streams at this moment.',
     'live.emptyOn': 'No verified active live streams on {p} at this moment.',
-    'live.manual': 'Updated by hand',
     'live.tabs': 'Live platforms',
     'live.all': 'All',
     'live.upload': 'Latest upload',
@@ -12331,7 +12330,6 @@ const L10N = {
     'live.copy': 'Bilik ini <em>sunyi</em>. Status dicatat secara manual dalam binaan peminat ini, jadi kiraan kekal sifar sehingga KLP48 benar-benar membuka siaran.',
     'live.empty': 'Tiada siaran langsung aktif yang disahkan buat masa ini.',
     'live.emptyOn': 'Tiada siaran langsung aktif yang disahkan di {p} buat masa ini.',
-    'live.manual': 'Dikemas kini secara manual',
     'live.tabs': 'Platform siaran',
     'live.all': 'Semua',
     'live.upload': 'Muat naik terkini',
@@ -15291,8 +15289,6 @@ function applyStatic() {
     if (state) state.textContent = t('live.state');
     const copy = $('#liveCopy');
     if (copy) copy.innerHTML = t('live.copy');
-    const manual = $('#liveManual');
-    if (manual) manual.textContent = t('live.manual');
     renderLivePanel();
   }
 
