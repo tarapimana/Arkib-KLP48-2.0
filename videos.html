@@ -11479,14 +11479,18 @@ html[data-theme="light"] .play-hero .play-back {
 }
 
 /* Video search field */
+#videos .sched-tools { justify-content: flex-start; }
+.vtools {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
 .vsearch {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  flex: 1 1 100%;
-  max-width: 440px;
-  order: 5;
-  padding: 10px 16px;
+  flex: 0 1 220px;
+  padding: 9px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
   transition: border-color 0.2s, background 0.2s;
@@ -11526,8 +11530,14 @@ html[data-theme="light"] .play-hero .play-back {
   background: currentColor;
   transform: rotate(45deg);
 }
+@media (max-width: 1080px) {
+  #videos .sched-tools { flex-wrap: wrap; row-gap: 14px; }
+  .vtools { width: 100%; }
+}
 @media (max-width: 900px) {
-  .vsearch { max-width: none; }
+  .vtools { flex-wrap: wrap; gap: 12px; }
+  .vsearch { flex: 1 1 180px; }
+  .vmonth { margin-left: 0; }
 }
 .video-empty {
   grid-column: 1 / -1;
@@ -11646,18 +11656,19 @@ html[data-theme="light"] .play-hero .play-back {
           <button class="filter" data-vfilter="tiktok" aria-pressed="false">TikTok <span class="count" id="vCountTt">06</span></button>
           <button class="filter" data-vfilter="instagram" aria-pressed="false">Reels <span class="count" id="vCountIg">342</span></button>
         </div>
-        <label class="vsearch">
-          <span class="vsearch-ico" aria-hidden="true"></span>
-          <input id="videoSearch" type="search" placeholder="Search videos" autocomplete="off" spellcheck="false" aria-label="Search videos" />
-        </label>
-        <label class="vmonth">
-          <span class="vmonth-label" id="vMonthLabel">Month</span>
-          <span class="vmonth-field">
-            <select id="videoMonth"></select>
-            <span class="vmonth-chev" aria-hidden="true"></span>
-          </span>
-        </label>
-        <span class="sched-note">Full archive &middot; newest first &middot; links go to the source</span>
+        <div class="vtools">
+          <label class="vsearch">
+            <span class="vsearch-ico" aria-hidden="true"></span>
+            <input id="videoSearch" type="search" placeholder="Search videos" autocomplete="off" spellcheck="false" aria-label="Search videos" />
+          </label>
+          <label class="vmonth">
+            <span class="vmonth-label" id="vMonthLabel">Month</span>
+            <span class="vmonth-field">
+              <select id="videoMonth"></select>
+              <span class="vmonth-chev" aria-hidden="true"></span>
+            </span>
+          </label>
+        </div>
       </div>
 
       <div class="video-grid" id="videoGrid"></div>
