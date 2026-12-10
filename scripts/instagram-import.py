@@ -20,6 +20,8 @@ import os
 import re
 import subprocess
 import sys
+import time
+import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -31,7 +33,10 @@ PAGES = [
     "oshi-sorter.html",
     "games.html",
 ]
-PROFILE_URL = "https://www.instagram.com/klp48official/reels/"
+IG_USERNAME = "klp48official"
+PROFILE_URL = "https://www.instagram.com/klp48official/"
+IG_APP_ID = "936619743392459"
+IG_API = "https://www.instagram.com/api/v1"
 COVER_DIR = os.path.join(ROOT, "assets", "instagram")
 UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -172,6 +177,100 @@ def fetch_playlist(cookies: str, url: str) -> dict:
     return json.loads(result.stdout)
 
 
+def cookies_to_header(path: str) -> str:
+    """Read a Netscape cookie file back into a Cookie request header."""
+    pairs = []
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            line = line.strip()
+            if not line or (line.startswith("#") and not line.startswith("#HttpOnly_")):
+                continue
+            if line.startswith("#HttpOnly_"):
+                line = line[len("#HttpOnly_") :]
+            row = line.split("\t")
+            if len(row) >= 7 and row[5] and row[6]:
+                pairs.append((row[5], row[6]))
+    return "; ".join(f"{name}={value}" for name, value in pairs)
+
+
+def api_get(url: str, cookie_header: str) -> dict | None:
+    """Call one of Instagram's private JSON endpoints as the logged-in browser would."""
+    csrf = ""
+    for part in cookie_header.split(";"):
+        name, _, value = part.strip().partition("=")
+        if name == "csrftoken":
+            csrf = value
+    headers = {
+        "User-Agent": UA,
+        "Accept": "*/*",
+        "Accept-Language": "en-US,en;q=0.9",
+        "X-IG-App-ID": IG_APP_ID,
+        "X-IG-WWW-Claim": "0",
+        "X-ASBD-ID": "129477",
+        "X-Requested-With": "XMLHttpRequest",
+        "Referer": f"https://www.instagram.com/{IG_USERNAME}/",
+        "Cookie": cookie_header,
+    }
+    if csrf:
+        headers["X-CSRFToken"] = csrf
+    request = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.loads(response.read().decode("utf-8", "replace"))
+    except Exception as exc:  # noqa: BLE001 - caller decides whether to fall back
+        print(f"  Instagram API request failed: {url} -> {exc}")
+        return None
+
+
+def fetch_via_api(cookie_header: str) -> dict | None:
+    """Enumerate every reel (product_type=clips) through the logged-in web API."""
+    profile = api_get(f"{IG_API}/users/web_profile_info/?username={IG_USERNAME}", cookie_header)
+    user = ((profile or {}).get("data") or {}).get("user") or {}
+    uid = user.get("id")
+    if not uid:
+        print("  could not resolve the profile id - is the session cookie still valid?")
+        return None
+
+    entries: list[dict] = []
+    seen: set[str] = set()
+    max_id: str | None = None
+    while True:
+        url = f"{IG_API}/feed/user/{uid}/?count=12"
+        if max_id:
+            url += "&max_id=" + urllib.parse.quote(max_id, safe="")
+        payload = api_get(url, cookie_header)
+        if not payload:
+            break
+        for item in payload.get("items") or []:
+            if item.get("product_type") != "clips":
+                continue
+            code = (item.get("code") or "").strip()
+            if not code or code in seen:
+                continue
+            candidates = (item.get("image_versions2") or {}).get("candidates") or []
+            thumb = candidates[0].get("url") if candidates else None
+            caption = ((item.get("caption") or {}).get("text")) or ""
+            entries.append(
+                {
+                    "id": code,
+                    "title": caption,
+                    "url": f"https://www.instagram.com/reel/{code}/",
+                    "thumbnails": [{"url": thumb}] if thumb else [],
+                }
+            )
+            seen.add(code)
+        print(f"  fetched {len(entries)} reels so far")
+        max_id = payload.get("next_max_id")
+        if not payload.get("more_available") or not max_id:
+            break
+        time.sleep(2)
+
+    if not entries:
+        print("  the API returned no reels")
+        return None
+    return {"entries": entries}
+
+
 def load_covers_from_disk(code: str) -> bool:
     return os.path.exists(os.path.join(COVER_DIR, f"{code}.jpg"))
 
@@ -252,7 +351,14 @@ def main() -> int:
         if not cookies:
             cookies = temporary_cookie = cookies_from_header(args.cookie_header)
         try:
-            playlist = fetch_playlist(cookies, args.url)
+            header = cookies_to_header(cookies)
+            print("trying the Instagram web API ...")
+            playlist = fetch_via_api(header)
+            if playlist:
+                print(f"API returned {len(playlist['entries'])} reels")
+            else:
+                print("falling back to yt-dlp ...")
+                playlist = fetch_playlist(cookies, args.url)
         finally:
             if temporary_cookie:
                 os.unlink(temporary_cookie)
