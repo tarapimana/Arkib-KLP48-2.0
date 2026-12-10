@@ -4596,8 +4596,6 @@ button.player-poster { cursor: pointer; }
 
 .player-poster:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
 
-.player-poster.is-external { cursor: pointer; }
-
 .player-play {
   position: absolute;
   top: 50%;
@@ -11962,7 +11960,6 @@ const L10N = {
     'video.platform.tiktok': 'TikTok',
     'video.platform.instagram': 'Reels',
     'player.watchIg': 'Open on Instagram',
-    'player.igNote': 'Instagram only plays Reels on instagram.com - tap the cover to watch there',
     'oshi.kicker': 'Oshi Reel',
     'oshi.h2': 'Let the archive<br><em>choose your oshi.</em>',
     'oshi.copy': 'No polls, no politics \u2014 just the reel. One tap and today\u2019s bias is decided for you. Twenty active members, one very unserious algorithm.',
@@ -12229,7 +12226,6 @@ const L10N = {
     'video.platform.tiktok': 'TikTok',
     'video.platform.instagram': 'Reels',
     'player.watchIg': 'Buka di Instagram',
-    'player.igNote': 'Instagram hanya memainkan Reels di instagram.com - ketik kulit untuk tonton di sana',
     'oshi.kicker': 'Oshi Reel',
     'oshi.h2': 'Biarkan arkib<br><em>pilih oshi anda.</em>',
     'oshi.copy': 'Tiada undian, tiada politik \u2014 hanya reel. Satu ketikan dan bias hari ini ditentukan untuk anda. Dua puluh anggota aktif, satu algoritma yang sangat tidak serius.',
@@ -12977,10 +12973,8 @@ function openMedia(options) {
   const card = $('.player-card', modal);
   if (card) card.classList.toggle('is-vertical', !!opts.vertical);
   const poster = opts.cover ? `<img src="${esc(opts.cover)}" alt="" decoding="async">` : '';
-  const note = opts.note ? `<p class="player-note">${esc(opts.note)}</p>` : '';
-  $('#playerFrame').innerHTML = opts.external
-    ? `<a class="player-poster is-external" href="${esc(linkUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(opts.linkLabel || t('player.watch'))}">${poster}<span class="player-play" aria-hidden="true"></span>${note}</a>`
-    : canInlinePlayer && opts.src
+  $('#playerFrame').innerHTML =
+    canInlinePlayer && opts.src
       ? `<iframe src="${esc(opts.src)}" title="${esc(opts.title || '')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
       : `<div class="player-poster">${poster}${canInlinePlayer ? '' : `<p class="player-note">${esc(t('player.localNote'))}</p>`}</div>`;
   modal.classList.add('open');
@@ -13021,26 +13015,14 @@ function openVideo(video) {
   const src = videoEmbedSrc(video);
   const isTikTok = video.platform === 'tiktok';
   const isInstagram = video.platform === 'instagram';
-  if (isInstagram) {
-    return openMedia({
-      title: video.title,
-      url: video.url,
-      cover: video.thumb,
-      vertical: true,
-      external: true,
-      source: 'Instagram \u00B7 @KLP48official',
-      linkLabel: t('player.watchIg'),
-      note: t('player.igNote'),
-    });
-  }
   return openMedia({
     title: video.title,
     src,
     url: video.url,
     cover: video.thumb,
-    vertical: isTikTok,
-    source: isTikTok ? 'TikTok \u00B7 @klp48' : 'YouTube \u00B7 @KLP48',
-    linkLabel: isTikTok ? t('player.watchTt') : t('player.watch'),
+    vertical: isTikTok || isInstagram,
+    source: isInstagram ? 'Instagram \u00B7 @KLP48official' : isTikTok ? 'TikTok \u00B7 @klp48' : 'YouTube \u00B7 @KLP48',
+    linkLabel: isInstagram ? t('player.watchIg') : isTikTok ? t('player.watchTt') : t('player.watch'),
   });
 }
 
