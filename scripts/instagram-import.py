@@ -278,6 +278,20 @@ def bootstrap_cookies(cookie_header: str) -> str:
             page = response.read(200000).decode("utf-8", "replace")
         signed_in = '"is_logged_in":true' in page or '"viewer":{' in page
         print(f"  homepage reachable; looks signed in: {signed_in}; cookies: {', '.join(sorted(jar))}")
+        probe = "{})".format("")
+        request = urllib.request.Request(
+            f"{IG_API}/accounts/current_user/",
+            headers=_ig_headers("; ".join(f"{k}={v}" for k, v in jar.items()), False),
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                me = json.loads(response.read().decode("utf-8", "replace"))
+            user = me.get("user") or {}
+            print(f"  session check: signed in as {user.get('username') or 'unknown'}")
+        except urllib.error.HTTPError as exc:
+            print(f"  session check failed: HTTP {exc.code}")
+        except Exception as exc:  # noqa: BLE001
+            print(f"  session check failed: {exc}")
     except Exception as exc:  # noqa: BLE001 - the API calls will report the real problem
         print(f"  could not warm up the session: {exc}")
     return "; ".join(f"{name}={value}" for name, value in jar.items())
