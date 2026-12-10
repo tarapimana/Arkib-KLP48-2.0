@@ -21,6 +21,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -37,6 +38,10 @@ IG_USERNAME = "klp48official"
 PROFILE_URL = "https://www.instagram.com/klp48official/"
 IG_APP_ID = "936619743392459"
 IG_API = "https://www.instagram.com/api/v1"
+APP_UA = (
+    "Instagram 275.0.0.27.118 Android (33/13; 420dpi; 1080x2400; samsung; "
+    "SM-G991B; o1s; exynos2100; en_US; 458229237)"
+)
 COVER_DIR = os.path.join(ROOT, "assets", "instagram")
 UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -193,52 +198,118 @@ def cookies_to_header(path: str) -> str:
     return "; ".join(f"{name}={value}" for name, value in pairs)
 
 
-def api_get(url: str, cookie_header: str) -> dict | None:
-    """Call one of Instagram's private JSON endpoints as the logged-in browser would."""
+def _ig_headers(cookie_header: str, app: bool) -> dict:
     csrf = ""
     for part in cookie_header.split(";"):
         name, _, value = part.strip().partition("=")
         if name == "csrftoken":
             csrf = value
-    headers = {
-        "User-Agent": UA,
-        "Accept": "*/*",
-        "Accept-Language": "en-US,en;q=0.9",
-        "X-IG-App-ID": IG_APP_ID,
-        "X-IG-WWW-Claim": "0",
-        "X-ASBD-ID": "129477",
-        "X-Requested-With": "XMLHttpRequest",
-        "Referer": f"https://www.instagram.com/{IG_USERNAME}/",
-        "Cookie": cookie_header,
-    }
-    if csrf:
+    if app:
+        headers = {
+            "User-Agent": APP_UA,
+            "Accept": "*/*",
+            "Accept-Language": "en-US,en;q=0.9",
+            "X-IG-App-ID": IG_APP_ID,
+            "X-IG-Capabilities": "3brTvw==",
+            "X-IG-Connection-Type": "WIFI",
+            "X-IG-Bandwidth-Speed-KBPS": "3700.000",
+            "Cookie": cookie_header,
+        }
+    else:
+        headers = {
+            "User-Agent": UA,
+            "Accept": "*/*",
+            "Accept-Language": "en-US,en;q=0.9",
+            "X-IG-App-ID": IG_APP_ID,
+            "X-IG-WWW-Claim": "0",
+            "X-ASBD-ID": "129477",
+            "X-Requested-With": "XMLHttpRequest",
+            "Origin": "https://www.instagram.com",
+            "Referer": f"https://www.instagram.com/{IG_USERNAME}/",
+            "Sec-Fetch-Dest": "empty",
+            "Sec-Fetch-Mode": "cors",
+            "Sec-Fetch-Site": "same-origin",
+            "Cookie": cookie_header,
+        }
+    if csrf and not app:
         headers["X-CSRFToken"] = csrf
-    request = urllib.request.Request(url, headers=headers)
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            return json.loads(response.read().decode("utf-8", "replace"))
-    except Exception as exc:  # noqa: BLE001 - caller decides whether to fall back
-        print(f"  Instagram API request failed: {url} -> {exc}")
-        return None
+    return headers
+
+
+def api_get(url: str, cookie_header: str, app: bool = False, retries: int = 3) -> dict | None:
+    """Call one of Instagram's private JSON endpoints, backing off when throttled."""
+    headers = _ig_headers(cookie_header, app)
+    for attempt in range(retries):
+        request = urllib.request.Request(url, headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return json.loads(response.read().decode("utf-8", "replace"))
+        except urllib.error.HTTPError as exc:
+            if exc.code in (429, 500, 502, 503) and attempt < retries - 1:
+                wait = 15 * (attempt + 1)
+                print(f"  Instagram answered HTTP {exc.code}; retrying in {wait}s ...")
+                time.sleep(wait)
+                continue
+            print(f"  Instagram API request failed: {url} -> HTTP {exc.code}")
+            return None
+        except Exception as exc:  # noqa: BLE001 - caller decides whether to fall back
+            print(f"  Instagram API request failed: {url} -> {exc}")
+            return None
+    return None
+
+
+def resolve_user_id(cookie_header: str) -> str | None:
+    """Find the numeric id of the profile, trying the web API and then the app API."""
+    override = os.environ.get("IG_USER_ID", "").strip()
+    if override.isdigit():
+        return override
+
+    profile = api_get(f"{IG_API}/users/web_profile_info/?username={IG_USERNAME}", cookie_header)
+    user = ((profile or {}).get("data") or {}).get("user") or {}
+    if user.get("id"):
+        return str(user["id"])
+
+    legacy = api_get(f"https://www.instagram.com/{IG_USERNAME}/?__a=1&__d=dis", cookie_header)
+    legacy_user = ((legacy or {}).get("graphql") or {}).get("user") or {}
+    if legacy_user.get("id"):
+        return str(legacy_user["id"])
+
+    info = api_get(
+        f"https://i.instagram.com/api/v1/users/{IG_USERNAME}/usernameinfo/",
+        cookie_header,
+        app=True,
+    )
+    app_user = (info or {}).get("user") or {}
+    if app_user.get("pk"):
+        return str(app_user["pk"])
+    return None
 
 
 def fetch_via_api(cookie_header: str) -> dict | None:
-    """Enumerate every reel (product_type=clips) through the logged-in web API."""
-    profile = api_get(f"{IG_API}/users/web_profile_info/?username={IG_USERNAME}", cookie_header)
-    user = ((profile or {}).get("data") or {}).get("user") or {}
-    uid = user.get("id")
+    """Enumerate every reel (product_type=clips) through the logged-in API."""
+    uid = resolve_user_id(cookie_header)
     if not uid:
         print("  could not resolve the profile id - is the session cookie still valid?")
         return None
+    print(f"  profile id: {uid}")
 
     entries: list[dict] = []
     seen: set[str] = set()
     max_id: str | None = None
+    use_app = False
     while True:
-        url = f"{IG_API}/feed/user/{uid}/?count=12"
+        query = "?count=12"
         if max_id:
-            url += "&max_id=" + urllib.parse.quote(max_id, safe="")
-        payload = api_get(url, cookie_header)
+            query += "&max_id=" + urllib.parse.quote(max_id, safe="")
+        if use_app:
+            url = f"https://i.instagram.com/api/v1/feed/user/{uid}/{query}"
+        else:
+            url = f"{IG_API}/feed/user/{uid}/{query}"
+        payload = api_get(url, cookie_header, app=use_app)
+        if payload is None and not use_app:
+            use_app = True
+            url = f"https://i.instagram.com/api/v1/feed/user/{uid}/{query}"
+            payload = api_get(url, cookie_header, app=True)
         if not payload:
             break
         for item in payload.get("items") or []:
