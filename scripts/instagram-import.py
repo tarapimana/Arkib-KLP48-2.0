@@ -258,6 +258,28 @@ def api_get(url: str, cookie_header: str, app: bool = False, retries: int = 3) -
     return None
 
 
+def bootstrap_cookies(cookie_header: str) -> str:
+    """Open the homepage like a browser so Instagram hands back mid/csrftoken cookies."""
+    jar = {}
+    for part in cookie_header.split(";"):
+        name, _, value = part.strip().partition("=")
+        if name and value:
+            jar[name] = value
+    request = urllib.request.Request(
+        "https://www.instagram.com/", headers=_ig_headers(cookie_header, False)
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            for raw in response.headers.get_all("Set-Cookie") or []:
+                name, _, rest = raw.partition("=")
+                value = rest.split(";", 1)[0]
+                if name and value:
+                    jar[name.strip()] = value.strip()
+    except Exception as exc:  # noqa: BLE001 - the API calls will report the real problem
+        print(f"  could not warm up the session: {exc}")
+    return "; ".join(f"{name}={value}" for name, value in jar.items())
+
+
 def resolve_user_id(cookie_header: str) -> str | None:
     """Find the numeric id of the profile, trying the web API and then the app API."""
     override = os.environ.get("IG_USER_ID", "").strip()
@@ -287,6 +309,7 @@ def resolve_user_id(cookie_header: str) -> str | None:
 
 def fetch_via_api(cookie_header: str) -> dict | None:
     """Enumerate every reel (product_type=clips) through the logged-in API."""
+    cookie_header = bootstrap_cookies(cookie_header)
     uid = resolve_user_id(cookie_header)
     if not uid:
         print("  could not resolve the profile id - is the session cookie still valid?")
