@@ -23,6 +23,11 @@ jobs:
         env:
           IG_COOKIES: ${{ secrets.IG_COOKIES }}
         run: |
+          # Strip an optional "Cookie:" prefix that people paste by accident.
+          IG_COOKIES="${IG_COOKIES#Cookie: }"
+          IG_COOKIES="${IG_COOKIES#cookie: }"
+          export IG_COOKIES
+          echo "cookie length=${#IG_COOKIES} has_sessionid=$([[ $IG_COOKIES == *sessionid=* ]] && echo yes || echo no)"
           probe() {
             local url="$1" extra="$2"
             local code
@@ -39,3 +44,5 @@ jobs:
           probe "https://www.instagram.com/api/v1/users/web_profile_info/?username=klp48official" ""
           probe "https://www.instagram.com/api/v1/accounts/current_user/" ""
           probe "https://i.instagram.com/api/v1/users/klp48official/usernameinfo/" ""
+          curl -s --max-time 25 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" -H "Cookie: $IG_COOKIES" https://www.instagram.com/ -o /tmp/home.html || true
+          echo "viewer markers: $(grep -c '"'"'"viewer":{"'"'"' /tmp/home.html || true) / logout links: $(grep -c 'logout' /tmp/home.html || true)"
