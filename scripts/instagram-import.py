@@ -105,12 +105,31 @@ def oembed_cover(code: str) -> str | None:
 
 
 def cookies_from_header(raw: str) -> str:
-    """Turn a raw Cookie header into a temporary Netscape cookie file."""
+    """Turn a raw Cookie header, a bare sessionid, or an exported cookies.txt into a temp file."""
     import tempfile
 
     raw = (raw or "").strip()
     if raw.lower().startswith("cookie:"):
         raw = raw[7:].strip()
+    if not raw:
+        raise SystemExit("the cookie value is empty")
+
+    # A bare sessionid value pasted on its own.
+    if "=" not in raw and "\t" not in raw:
+        raw = f"sessionid={raw}"
+
+    # Already in Netscape cookies.txt format (tabs, seven columns).
+    lines = [line for line in raw.splitlines() if line.strip()]
+    data_lines = [line for line in lines if not line.startswith("#") or line.startswith("#HttpOnly_")]
+    if any("\t" in line for line in data_lines):
+        rows = [line.split("\t") for line in data_lines]
+        if not any(len(row) >= 7 and row[5] == "sessionid" for row in rows):
+            raise SystemExit("the cookies file did not contain a sessionid")
+        handle = tempfile.NamedTemporaryFile("w", prefix="ig-cookies-", suffix=".txt", delete=False)
+        with handle:
+            handle.write(raw.rstrip("\n") + "\n")
+        return handle.name
+
     pairs = []
     for part in raw.split(";"):
         part = part.strip()
@@ -122,7 +141,7 @@ def cookies_from_header(raw: str) -> str:
             continue
         pairs.append((name, value))
     if not any(name == "sessionid" for name, _ in pairs):
-        raise SystemExit("the cookie header did not contain a sessionid")
+        raise SystemExit("the cookie value did not contain a sessionid")
     handle = tempfile.NamedTemporaryFile("w", prefix="ig-cookies-", suffix=".txt", delete=False)
     with handle:
         handle.write("# Netscape HTTP Cookie File\n")
