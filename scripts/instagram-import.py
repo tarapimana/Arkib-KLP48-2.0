@@ -425,14 +425,17 @@ def merge_into_pages(entries: list[dict]) -> dict[str, int]:
         match = re.search(r"const VIDEOS = (\[.*?\]);", html, re.S)
         if not match:
             raise SystemExit(f"{page}: could not find the embedded VIDEOS array")
-        videos = [item for item in json.loads(match.group(1)) if item.get("platform") != "instagram"]
-        videos.extend(entries)
+        videos = json.loads(match.group(1))
+        existing = {item["id"]: item for item in videos if item.get("platform") == "instagram"}
+        existing.update({entry["id"]: entry for entry in entries})
+        videos = [item for item in videos if item.get("platform") != "instagram"]
+        videos.extend(existing.values())
         videos.sort(key=lambda item: item.get("date", ""), reverse=True)
         payload = json.dumps(videos, ensure_ascii=False, separators=(",", ":"))
         html = html[: match.start()] + f"const VIDEOS = {payload};" + html[match.end() :]
         html = re.sub(
             r'(id="vCountIg">)\d+',
-            lambda m: f"{m.group(1)}{len(entries)}",
+            lambda m: f"{m.group(1)}{len(existing)}",
             html,
             count=1,
         )
