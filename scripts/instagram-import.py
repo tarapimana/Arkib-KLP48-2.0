@@ -278,7 +278,6 @@ def bootstrap_cookies(cookie_header: str) -> str:
             page = response.read(200000).decode("utf-8", "replace")
         signed_in = '"is_logged_in":true' in page or '"viewer":{' in page
         print(f"  homepage reachable; looks signed in: {signed_in}; cookies: {', '.join(sorted(jar))}")
-        probe = "{})".format("")
         request = urllib.request.Request(
             f"{IG_API}/accounts/current_user/",
             headers=_ig_headers("; ".join(f"{k}={v}" for k, v in jar.items()), False),
