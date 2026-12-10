@@ -104,6 +104,33 @@ def oembed_cover(code: str) -> str | None:
     return payload.get("thumbnail_url")
 
 
+def cookies_from_header(raw: str) -> str:
+    """Turn a raw Cookie header into a temporary Netscape cookie file."""
+    import tempfile
+
+    raw = (raw or "").strip()
+    if raw.lower().startswith("cookie:"):
+        raw = raw[7:].strip()
+    pairs = []
+    for part in raw.split(";"):
+        part = part.strip()
+        if not part or "=" not in part:
+            continue
+        name, value = part.split("=", 1)
+        name, value = name.strip(), value.strip()
+        if not re.fullmatch(r"[A-Za-z0-9_.\-]+", name) or "\n" in value:
+            continue
+        pairs.append((name, value))
+    if not any(name == "sessionid" for name, _ in pairs):
+        raise SystemExit("the cookie header did not contain a sessionid")
+    handle = tempfile.NamedTemporaryFile("w", prefix="ig-cookies-", suffix=".txt", delete=False)
+    with handle:
+        handle.write("# Netscape HTTP Cookie File\n")
+        for name, value in pairs:
+            handle.write(f".instagram.com\tTRUE\t/\tTRUE\t1893456000\t{name}\t{value}\n")
+    return handle.name
+
+
 def fetch_playlist(cookies: str, url: str) -> dict:
     command = [
         sys.executable,
@@ -190,19 +217,28 @@ def merge_into_pages(entries: list[dict]) -> dict[str, int]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--cookies", help="Netscape cookie file exported from a logged-in browser")
+    parser.add_argument("--cookie-header", help="raw Cookie header taken from a logged-in request")
     parser.add_argument("--from-json", help="reuse a previous yt-dlp -J dump instead of fetching")
     parser.add_argument("--url", default=PROFILE_URL)
     parser.add_argument("--skip-covers", action="store_true", help="do not download covers")
     parser.add_argument("--refresh-covers", action="store_true", help="re-download covers that already exist")
     args = parser.parse_args()
 
+    temporary_cookie = None
     if args.from_json:
         with open(args.from_json, encoding="utf-8") as handle:
             playlist = json.load(handle)
-    elif args.cookies:
-        playlist = fetch_playlist(args.cookies, args.url)
+    elif args.cookies or args.cookie_header:
+        cookies = args.cookies
+        if not cookies:
+            cookies = temporary_cookie = cookies_from_header(args.cookie_header)
+        try:
+            playlist = fetch_playlist(cookies, args.url)
+        finally:
+            if temporary_cookie:
+                os.unlink(temporary_cookie)
     else:
-        parser.error("one of --cookies or --from-json is required")
+        parser.error("one of --cookies, --cookie-header or --from-json is required")
 
     raw_entries = playlist.get("entries") or []
     print(f"playlist returned {len(raw_entries)} entries")
