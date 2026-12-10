@@ -11478,6 +11478,67 @@ html[data-theme="light"] .play-hero .play-back {
   border-bottom-color: rgba(79, 109, 5, 0.4);
 }
 
+/* Video search field */
+.vsearch {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1 1 100%;
+  max-width: 440px;
+  order: 5;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.vsearch:focus-within { border-color: var(--moss); }
+.vsearch input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  outline: none;
+}
+.vsearch input::placeholder { color: var(--text-faint); text-transform: uppercase; }
+.vsearch input::-webkit-search-cancel-button { cursor: pointer; filter: grayscale(1); opacity: 0.6; }
+.vsearch-ico {
+  position: relative;
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.55;
+}
+.vsearch-ico::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  width: 5px;
+  height: 1.5px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+@media (max-width: 900px) {
+  .vsearch { max-width: none; }
+}
+.video-empty {
+  grid-column: 1 / -1;
+  padding: 60px 0;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
 </style>
 </head>
 <body data-page="videos">
@@ -11585,6 +11646,10 @@ html[data-theme="light"] .play-hero .play-back {
           <button class="filter" data-vfilter="tiktok" aria-pressed="false">TikTok <span class="count" id="vCountTt">06</span></button>
           <button class="filter" data-vfilter="instagram" aria-pressed="false">Reels <span class="count" id="vCountIg">342</span></button>
         </div>
+        <label class="vsearch">
+          <span class="vsearch-ico" aria-hidden="true"></span>
+          <input id="videoSearch" type="search" placeholder="Search videos" autocomplete="off" spellcheck="false" aria-label="Search videos" />
+        </label>
         <label class="vmonth">
           <span class="vmonth-label" id="vMonthLabel">Month</span>
           <span class="vmonth-field">
@@ -14169,7 +14234,7 @@ function videoCard(video, index) {
     </a>`;
 }
 
-const videoState = { filter: 'all', month: 'all', shown: 0 };
+const videoState = { filter: 'all', month: 'all', shown: 0, query: '' };
 
 function videoPageSize() {
   return document.body.dataset.page === 'videos' ? 24 : 15;
@@ -14212,9 +14277,11 @@ function renderVideoMonths() {
 }
 
 function videoFilterList() {
+  const query = videoState.query.trim().toLowerCase();
   return VIDEOS.filter((video) => {
     if (videoState.filter !== 'all' && video.platform !== videoState.filter) return false;
     if (videoState.month !== 'all' && !(video.date || '').startsWith(videoState.month)) return false;
+    if (query && !(video.title || '').toLowerCase().includes(query)) return false;
     return true;
   });
 }
@@ -14225,7 +14292,9 @@ function renderVideoGrid() {
   const list = videoFilterList();
   const limit = Math.max(videoState.shown, videoPageSize());
   const shown = list.slice(0, limit);
-  grid.innerHTML = shown.map((video) => videoCard(video, VIDEOS.indexOf(video))).join('');
+  grid.innerHTML = shown.length
+    ? shown.map((video) => videoCard(video, VIDEOS.indexOf(video))).join('')
+    : '<p class="video-empty">No videos match your search.</p>';
 
   const more = $('#videoMore');
   if (more) {
@@ -14245,6 +14314,7 @@ function initVideos() {
   videoState.filter = 'all';
   videoState.month = 'all';
   videoState.shown = 0;
+  videoState.query = '';
   renderVideoMonths();
   renderVideoGrid();
 
@@ -14276,6 +14346,12 @@ function initVideos() {
 
   $('#videoMonth')?.addEventListener('change', (event) => {
     videoState.month = event.target.value || 'all';
+    videoState.shown = 0;
+    renderVideoGrid();
+  });
+
+  $('#videoSearch')?.addEventListener('input', (event) => {
+    videoState.query = event.target.value || '';
     videoState.shown = 0;
     renderVideoGrid();
   });
