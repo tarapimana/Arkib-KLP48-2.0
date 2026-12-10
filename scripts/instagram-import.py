@@ -385,6 +385,26 @@ def load_covers_from_disk(code: str) -> bool:
     return os.path.exists(os.path.join(COVER_DIR, f"{code}.jpg"))
 
 
+def trim_letterbox(image):
+    """Drop the black bars Instagram bakes into vertical thumbnails of landscape video."""
+    grey = image.convert("L")
+    width, height = grey.size
+    pixels = grey.load()
+
+    def is_bar(row: int) -> bool:
+        return max(pixels[x, row] for x in range(0, width, 8)) < 18
+
+    top = 0
+    while top < height and is_bar(top):
+        top += 1
+    bottom = 0
+    while bottom < height and is_bar(height - 1 - bottom):
+        bottom += 1
+    if top + bottom < height * 0.12 or height - top - bottom < height * 0.2:
+        return image
+    return image.crop((0, top, width, height - bottom))
+
+
 def save_cover(code: str, url: str | None, refresh: bool) -> bool:
     path = os.path.join(COVER_DIR, f"{code}.jpg")
     if not refresh and os.path.exists(path):
@@ -409,6 +429,7 @@ def save_cover(code: str, url: str | None, refresh: bool) -> bool:
     except Exception as exc:  # noqa: BLE001
         print(f"  cover decode failed for {code}: {exc}")
         return False
+    image = trim_letterbox(image)
     width, height = image.size
     if width > 400:
         image = image.resize((400, round(height * 400 / width)), Image.LANCZOS)
