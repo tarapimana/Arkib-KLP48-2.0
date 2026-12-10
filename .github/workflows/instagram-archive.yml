@@ -1,0 +1,105 @@
+name: KLP48 Instagram Reels Archive
+
+# Pulls every reel from instagram.com/klp48official into the Videos page.
+# Needs one repository secret, IG_COOKIES: the Cookie header of a logged-in
+# instagram.com request (at minimum "sessionid=...; ds_user_id=...").
+# Without the secret the job exits cleanly and changes nothing.
+
+on:
+  schedule:
+    # 04:00 Malaysia Time (UTC+8).
+    - cron: "0 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: klp48-instagram-archive
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check for the cookie secret
+        id: guard
+        env:
+          IG_COOKIES: ${{ secrets.IG_COOKIES }}
+        run: |
+          if [ -z "$IG_COOKIES" ]; then
+            echo "::notice::IG_COOKIES is not set - skipping the Instagram import."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out repository
+        if: steps.guard.outputs.run == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        if: steps.guard.outputs.run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install yt-dlp and Pillow
+        if: steps.guard.outputs.run == 'true'
+        run: python -m pip install --quiet --disable-pip-version-check yt-dlp pillow
+
+      - name: Write the cookie file
+        if: steps.guard.outputs.run == 'true'
+        env:
+          IG_COOKIES: ${{ secrets.IG_COOKIES }}
+          COOKIE_PATH: ${{ runner.temp }}/ig-cookies.txt
+        run: |
+          umask 077
+          python - "$COOKIE_PATH" <<'PY'
+import os, re, sys
+
+raw = os.environ["IG_COOKIES"].strip()
+if raw.lower().startswith("cookie:"):
+    raw = raw[7:].strip()
+
+pairs = []
+for part in raw.split(";"):
+    part = part.strip()
+    if not part or "=" not in part:
+        continue
+    name, value = part.split("=", 1)
+    name, value = name.strip(), value.strip()
+    if not re.fullmatch(r"[A-Za-z0-9_.\-]+", name) or "\n" in value:
+        continue
+    pairs.append((name, value))
+
+if not any(name == "sessionid" for name, _ in pairs):
+    sys.exit("IG_COOKIES did not contain a sessionid cookie")
+
+with open(sys.argv[1], "w", encoding="utf-8") as handle:
+    handle.write("# Netscape HTTP Cookie File\n")
+    for name, value in pairs:
+        handle.write(f".instagram.com\tTRUE\t/\tTRUE\t1893456000\t{name}\t{value}\n")
+print(f"wrote {len(pairs)} cookies")
+PY
+
+      - name: Import reels
+        if: steps.guard.outputs.run == 'true'
+        env:
+          COOKIE_PATH: ${{ runner.temp }}/ig-cookies.txt
+        run: python scripts/instagram-import.py --cookies "$COOKIE_PATH"
+
+      - name: Commit the archive
+        if: steps.guard.outputs.run == 'true'
+        run: |
+          rm -f "${{ runner.temp }}/ig-cookies.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/instagram videos.html index.html live.html sorter.html oshi-sorter.html games.html
+          if git diff --cached --quiet; then
+            echo "::notice::No changes - the archive is already up to date."
+          else
+            git commit -m "Refresh the Instagram Reels archive"
+            git push
+          fi

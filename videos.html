@@ -13006,7 +13006,7 @@ function videoEmbedSrc(video) {
     return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1`;
   }
   if (video.platform === 'instagram' && id) {
-    return `https://www.instagram.com/reel/${encodeURIComponent(id)}/embed/`;
+    return `https://www.instagram.com/${video.kind === 'p' ? 'p' : 'reel'}/${encodeURIComponent(id)}/embed/`;
   }
   return embedSrc(video.url);
 }
