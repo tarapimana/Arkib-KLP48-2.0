@@ -275,6 +275,9 @@ def bootstrap_cookies(cookie_header: str) -> str:
                 value = rest.split(";", 1)[0]
                 if name and value:
                     jar[name.strip()] = value.strip()
+            page = response.read(200000).decode("utf-8", "replace")
+        signed_in = '"is_logged_in":true' in page or '"viewer":{' in page
+        print(f"  homepage reachable; looks signed in: {signed_in}; cookies: {', '.join(sorted(jar))}")
     except Exception as exc:  # noqa: BLE001 - the API calls will report the real problem
         print(f"  could not warm up the session: {exc}")
     return "; ".join(f"{name}={value}" for name, value in jar.items())
